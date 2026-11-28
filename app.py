@@ -1319,6 +1319,27 @@ elif _selected == ":material/analytics: EDA":
                 width="stretch",
                 alt="Bar chart: correlation of weekly changes by lag in weeks")
         with col_scatter:
+            gap = (d["florida"] - d["us"]).dropna() * 100
+            gap_df = gap.rename("gap").reset_index()
+            _fig_gap = px.line(gap_df, x="period", y="gap",
+                               labels=dict(period="", gap="Florida minus U.S. (¢/gal)"),
+                               title="Florida vs U.S.: the price gap")
+            _fig_gap.update_traces(line=dict(width=1), opacity=0.45, name="weekly",
+                                   showlegend=True)
+            _avg = gap.rolling(52, min_periods=26).mean()
+            _fig_gap.add_scatter(x=_avg.index, y=_avg.to_numpy(), mode="lines",
+                                 name="52-week average", line=dict(color="#F5A453", width=2.5))
+            _fig_gap.update_layout(legend=dict(orientation="h", y=-0.15))
+            _fig_gap.add_hline(y=0, line=dict(color="#9AA4B2", width=1, dash="dot"))
+            st.plotly_chart(_fig_gap, width="stretch",
+                            alt="Line chart of the Florida minus U.S. price gap in cents per gallon")
+        this_year = gap[gap.index.year == gap.index[-1].year]
+        st.caption(f"Weekly changes move together: r = {corr_d:.2f} in the same week, so the "
+                   f"national crude signal applies to Florida. Florida was cheaper in "
+                   f"{(gap < 0).mean() * 100:.0f}% of weeks, by {-gap.mean():.0f}¢ on average; "
+                   f"{gap.index[-1].year} average: {this_year.mean():+.0f}¢.")
+        col_sc, col_hist = st.columns(2)
+        with col_sc:
             _x, _y = d["us"].to_numpy(), d["florida"].to_numpy()
             _mask = np.isfinite(_x) & np.isfinite(_y)
             _m, _b = np.polyfit(_x[_mask], _y[_mask], 1)
@@ -1333,12 +1354,13 @@ elif _selected == ":material/analytics: EDA":
                                 line=dict(color="#F5A453", width=2.5))
             st.plotly_chart(_fig_sc, width="stretch",
                             alt="Scatter plot of Florida vs US weekly prices with OLS trendline")
-        st.plotly_chart(
-            px.histogram(ch, nbins=60, title="Distribution of weekly price changes ($/gal)",
-                         labels={"value": "Weekly change ($/gal)", "variable": "Series"})
-            .update_layout(yaxis_title="Weeks", showlegend=False),
-            width="stretch",
-            alt="Histogram of weekly price changes in dollars per gallon")
+        with col_hist:
+            st.plotly_chart(
+                px.histogram(ch, nbins=60, title="Distribution of weekly price changes ($/gal)",
+                             labels={"value": "Weekly change ($/gal)", "variable": "Series"})
+                .update_layout(yaxis_title="Weeks", showlegend=False),
+                width="stretch",
+                alt="Histogram of weekly price changes in dollars per gallon")
         prices = [s["price"] for s in priced if s["price"]]
         if prices:
             st.plotly_chart(
