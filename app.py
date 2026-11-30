@@ -617,19 +617,35 @@ _gallons_slider = float(st.session_state.get("gallons", DEFAULTS["gallons"]))
 # (never ranked with 0 gallons), and it decides stop / no stop. Each station gets its own gallons
 # from the plan, unless "Set gallons by hand" is on: then the slider's one number is used. The
 # headline, the options and the insight panel all read the same `detoured` and `gallons_arg`.
-fplan = None
-_out_of_reach = []
-gallons_arg = _gallons_slider
-if fuel_mode is not None and tmiles > 0:
-    _reserve = driver.reserve_gallons(tank, "standard")
-    _fuel_gal = fuelplan.fuel_on_board(fuel_mode, fuel_value, tank, mpg, _reserve)
-    fplan = fuelplan.plan(detoured, trip["path"], _fuel_gal, tank, mpg, _reserve, p_ref)
-    _reach = {sid: v["gallons"] for sid, v in fplan["per_station"].items() if v["reachable"]}
-    _out_of_reach = [s for s in detoured if s["id"] not in _reach]
-    detoured = [s for s in detoured if s["id"] in _reach]
-    if not gallons_by_hand:
-        gallons_arg = _reach
-ranked = rank_stations(detoured, p_ref, gallons_arg, mpg, vot, speed)
+def _plan_and_rank(stations):
+    """(fplan, reachable stations, out-of-reach stations, gallons_arg, ranked)."""
+    plan_, out, g_arg = None, [], _gallons_slider
+    if fuel_mode is not None and tmiles > 0:
+        reserve = driver.reserve_gallons(tank, "standard")
+        fuel_gal = fuelplan.fuel_on_board(fuel_mode, fuel_value, tank, mpg, reserve)
+        plan_ = fuelplan.plan(stations, trip["path"], fuel_gal, tank, mpg, reserve, p_ref)
+        reach = {sid: v["gallons"] for sid, v in plan_["per_station"].items() if v["reachable"]}
+        out = [s for s in stations if s["id"] not in reach]
+        stations = [s for s in stations if s["id"] in reach]
+        if not gallons_by_hand:
+            g_arg = reach
+    return plan_, stations, out, g_arg, rank_stations(stations, p_ref, g_arg, mpg, vot, speed)
+
+
+fplan, _reachable, _out_of_reach, gallons_arg, ranked = _plan_and_rank(detoured)
+# The measurement order above uses the slider's gallons and every station; under a fuel plan
+# (other gallons, unreachable stations dropped) the top of the ranking can still hold an
+# estimate. Measure those few as well (2 Routes calls each, memoized), then rank again, so the
+# recommendation and the options never rest on an estimated detour.
+_top_est = [s["id"] for s in ranked[:3] if s.get("detour_source") == "approx"]
+if _top_est:
+    detoured = compute_detours(
+        {**trip, "stations": priced}, must=_top_est,
+        priority=lambda sts: [r["id"] for r in rank_stations(
+            sts, p_ref, float(st.session_state.get("gallons", DEFAULTS["gallons"])),
+            mpg, vot, speed)])
+    fplan, _reachable, _out_of_reach, gallons_arg, ranked = _plan_and_rank(detoured)
+detoured = _reachable
 rec = recommend.recommend(ranked, _min_saving_val,
                           stop_needed=None if fplan is None else fplan["stop_needed"])
 # The single gallons figure the rest of the app reads (Sensitivity, flip point, AI facts, slider):
@@ -1145,6 +1161,10 @@ elif _selected == ":material/calendar_month: When to fill up":
             move, why, track = txt["move"], txt["why"], txt["track"]
             late = sig.get("crude_lag_weeks") == 1
             st.markdown(f"{move} {why}" + (f"\n\n{track}" if track else ""))
+            if verdict == "wait" and fplan is not None and fplan["stop_needed"]:
+                st.info("Your fuel does not cover this trip with the reserve, so you still need "
+                        "to stop: buy only what the trip needs now, and fill the tank after the "
+                        "expected drop.", icon=":material/local_gas_station:")
             st.caption(("This week's crude price is not published yet (EIA posts it on "
                         "Wednesdays), so this lighter forecast uses last week's crude, and its "
                         "track record is for the same lighter version, until then. "
@@ -1363,6 +1383,9 @@ elif _selected == ":material/analytics: EDA":
                                 line=dict(color="#F5A453", width=2.5))
             st.plotly_chart(_fig_sc, width="stretch",
                             alt="Scatter plot of Florida vs US weekly prices with OLS trendline")
+            st.caption("Price levels share a 20-year trend, so their r is close to 1 almost "
+                       "by construction; the weekly-change correlation above is the honest "
+                       "measure of the link.")
         with col_hist:
             st.plotly_chart(
                 px.histogram(ch, nbins=60, title="Distribution of weekly price changes ($/gal)",
@@ -1501,6 +1524,9 @@ def assistant_facts():
         facts["cheapest_scope"] = "cheapest station you can reach; a cheaper one is out of reach"
     facts.update(recommend.what_if(best, p_ref, mpg, vot, g))
     facts.update(_timing_facts())
+    if fplan is not None and fplan["stop_needed"] and facts.get("timing_verdict") == "wait a week if you can":
+        facts["timing_note"] = ("a stop is needed for this trip, so buy only what the trip needs "
+                                "now and fill the tank after the expected drop")
     return facts
 
 

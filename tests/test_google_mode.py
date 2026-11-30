@@ -127,3 +127,14 @@ def test_a_via_route_shorter_than_the_direct_one_never_gives_a_negative_detour(m
     out = services.compute_detours(_trip([_station(0, 3.2)]))
     assert out[0]["detour_source"] == "routes"
     assert out[0]["extra_miles"] == 0.0 and out[0]["extra_minutes"] == 0.0
+
+
+def test_must_measures_stations_beyond_the_cap_without_remeasuring(fake_google):
+    stations = [_station(0, 3.90), _station(1, 3.20), _station(2, 3.60), _station(3, 3.40)]
+    trip = _trip(stations)
+    services.compute_detours(trip, top_n=2)                     # s0 (reference) and s1
+    out = services.compute_detours(trip, top_n=2, must=["s2", "s1", "nope"])
+    by_id = {s["id"]: s for s in out}
+    assert by_id["s2"]["detour_source"] == "routes"            # measured on top of the cap
+    assert by_id["s3"]["detour_source"] == "approx"
+    assert len(fake_google) == 6                               # s0, s1 memoized; s2 is 2 calls

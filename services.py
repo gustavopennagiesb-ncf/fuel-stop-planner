@@ -111,7 +111,7 @@ def _cheapest_first(stations):
                                     key=lambda s: s["price"])]
 
 
-def compute_detours(trip, top_n=None, priority=None):
+def compute_detours(trip, top_n=None, priority=None, must=()):
     """Exact detours via Routes for up to `top_n` priced stations (2 calls each, memoized).
 
     Every stop means leaving the road, the "fill up on your route" baseline included, so the
@@ -122,7 +122,9 @@ def compute_detours(trip, top_n=None, priority=None):
     benefit); stations are measured one at a time, always the best-ranked one not yet measured,
     re-ranking after each, so the stations at the top of the final ranking are the measured ones.
     Default priority: cheapest first. Unmeasured stations and failed calls keep the estimate;
-    'detour_source' says which applies. Fixture mode returns the stations unchanged."""
+    'detour_source' says which applies. `must`: station ids measured on top of the cap (the
+    app passes the top of its final ranking when that still holds an estimate). Fixture mode
+    returns the stations unchanged."""
     if trip["mode"] != "google":
         return trip["stations"]
     top_n = config.MAX_ROUTE_CALLS if top_n is None else top_n
@@ -156,4 +158,7 @@ def compute_detours(trip, top_n=None, priority=None):
         if nxt is None:
             break
         measure(by_id[nxt])
+    for sid in must:
+        if sid not in tried and sid in by_id and by_id[sid].get("price"):
+            measure(by_id[sid])
     return assemble()
