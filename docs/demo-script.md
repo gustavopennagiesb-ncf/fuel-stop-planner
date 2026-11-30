@@ -13,7 +13,7 @@ hold the same text; this file adds timing and the click-by-click demo.
    (the first load can take 20–30 s when EIA is slow; after that it is cached).
 3. Leave the app **empty** (do not choose a route yet: the demo starts from the empty app).
 4. Open the slides in presenter view; keep the app in a second tab.
-5. The day before (Nov 30), run **Tampa → Orlando** once to check that the recommended stop still
+5. The day before (Nov 30), run **Sarasota → Orlando** once to check that the recommended stop still
    saves money and the cheapest station is still a different one (each search costs a few cents).
 
 If the Wi-Fi fails during the demo: stop the app and run
@@ -32,7 +32,7 @@ already chosen). Say once that it is synthetic data; the badge in the sidebar sa
 | 6 | Florida follows the U.S., but costs less | 1:00 | 5:30 |
 | 7 | Crude oil moves first; spring costs more | 1:00 | 6:30 |
 | 8 | What a stop really saves | 1:30 | 8:00 |
-| 9 | Tampa → Orlando, real data (then switch to the app) | 5:30 | 13:30 |
+| 9 | Sarasota → Orlando, real data (then switch to the app) | 5:30 | 13:30 |
 | — | Close and questions | 1:30 | 15:00 |
 
 ---
@@ -94,15 +94,15 @@ from February to April and fall from October to December."
 
 "This is the whole idea in one formula. A cheaper station saves the price gap times the gallons.
 But you pay twice for the detour: the fuel to get there, and your time. In this real example,
-Circle K is 30 cents cheaper, so the sign promises $3. (This example is from a Sarasota → Orlando
-run; the demo uses Tampa → Orlando.) After 21 cents of fuel and $2.12 of time —
+Circle K is 30 cents cheaper, so the sign promises $3. (This example is from an earlier Sarasota →
+Orlando run.) After 21 cents of fuel and $2.12 of time —
 6.7 minutes at $19 an hour — the real saving is 67 cents."
 
 ## 9. Live demo (5:30) — switch to the app
 
 Say: "The app opens empty, so you can see every choice change it."
 
-1. **Choose the route (1:00).** Open **Where are you going?** Type `Tampa` and **click the
+1. **Choose the route (1:00).** Open **Where are you going?** Type `Sarasota` and **click the
    suggestion**; type `Orlando` and **click the suggestion**. Scroll to the bottom of the box and
    press **Find stations**. While it loads (about 20 s): "It asks Google for the route, then for
    the stations along it, and measures the real detour of the most promising ones." The summary
@@ -111,17 +111,18 @@ Say: "The app opens empty, so you can see every choice change it."
    or type its mpg. The recommendation and the map appear. Point at the green card: station,
    price, what it saves, detour.
 3. **Cheapest vs best (1:00).** Scroll to the cheapest-station card: "This is the cheapest sign,
-   but after the detour it saves less, or even costs money." (On Nov 26 the recommended stop was a
-   Chevron at $3.20 saving $0.80 after a 1-minute measured detour, while the cheapest station, a
-   RaceTrac at $3.04, lost money once the detour counted. Prices change daily: check the route the
-   day before.)
-   - *For a bigger number:* set **Gallons to buy** in the sidebar to 15; the same price gap is
-     then worth more (about $1.40 on Nov 26's prices).
+   but after the detour it saves half as much." (On Nov 30 with a 2022 Camry, 32 mpg and 10 gal:
+   the recommended stop was a RaceTrac at $3.00 saving $1.03 after a 6-minute measured detour;
+   the cheapest station, a Costco at $2.94, saved only $0.49 because its detour is 9 minutes.
+   85 stations found, 56 with a price. Prices change daily: check the route the day before.)
+   - *Optional, the fill size matters:* set **Gallons to buy** in the sidebar to 15: RaceTrac
+     then saves $2.53 and Costco $2.29, almost caught up. "The bigger the fill, the more the
+     price gap counts; that is why the app asks."
 4. **Fuel gauge (1:15).** Open **How much fuel do you have?** → Fuel gauge. Set **F**: "No stop
-   needed." Set **1/4**: "Now it only suggests stations I can reach before my reserve, and how
-   many gallons to buy." (On Nov 29 with 32 mpg and a 16 gal tank: Chevron, buy 13 gal, saves
-   $1.17; the cheapest station *you can reach*, a Sam's Club at $3.07, loses $0.57 after its
-   10-minute detour. The When to fill up page then says to buy only what the trip needs.)
+   needed." (You reach Orlando with about 12 gal left.) Set **1/4**: "Now I must stop: it only
+   suggests stations I can reach before my reserve, and how many gallons to buy." (On Nov 30:
+   RaceTrac, buy 12.5 gal, saves $1.78; Costco $1.39. The When to fill up page then says to buy
+   only what the trip needs.)
    - Wait for each menu (Year, Make, Model) to load before typing in the next one.
 5. **Ask the assistant (1:15).** Click **Assistant** (bottom-right corner) and ask *"Should I
    fill up now or wait?"*. Point at the green **All numbers traced** badge: "Python computes every
@@ -151,5 +152,8 @@ simple math. Thank you — happy to take questions."
 - **Did you use AI to write the code?** Claude Code as an assistant: I reviewed every change, ran
   the tests (402 of them, no network needed), and checked the numbers against live data — which
   is how the detour-measurement problem was found and fixed.
+- **Costco needs a membership.** True, and the app does not know who is a member: it compares
+  every station with a price. Here Costco is not the recommendation anyway; a member can still
+  read its saving on the cheapest-station card.
 - **What would you add next?** Price freshness from Google's update time, plans with more than one
   stop for long trips, and testing on more routes.
