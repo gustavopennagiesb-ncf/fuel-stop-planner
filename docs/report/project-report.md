@@ -53,8 +53,8 @@ the fields above are requested and billed.
 
 ![EDA tab](../screenshots/04-eda.jpg)
 
-The U.S. weekly series covers **1,246 weeks** (2003 to 2026); EIA's Florida series starts later,
-on 26 May 2003, so the EDA uses the **1,226 weeks** both share. An earlier version counted the 20
+The U.S. weekly series covers **1,247 weeks** (2003 to 2026); EIA's Florida series starts later,
+on 26 May 2003, so the EDA uses the **1,227 weeks** both share (through 23 November 2026). An earlier version counted the 20
 U.S.-only weeks as "missing" and filled them by copying the first Florida price backwards, which
 invented data and lowered the mean (2.801 → 2.779); validating the series against the EIA API
 showed there is no gap inside it, so those weeks are now left out and reported as such. **18 price
@@ -134,11 +134,13 @@ it (correlation by lag, average change by month).
 
 ![Where to stop](../screenshots/01-where-to-stop.jpg)
 
-*The screenshot is a later fetch of the same route (2026-11-22): 85 stations, 57 with a price; the
-recommended stop is a Mobil at $3.30/gal, 0.4 miles and under a minute off the route, saving
-$1.05; the cheapest gas was a Thorntons at $3.09/gal whose 10-minute detour leaves only $0.18.
-Its figures differ from the measured run below because live prices and Routes detours move
-between fetches; that variability is a real property of the data.*
+*The screenshots of the route pages show the synthetic test mode (made-up stations): Google's
+terms do not allow storing Places content, so no screenshot of live stations is kept in the
+repository. A live fetch of the same route (2026-11-22) found 85 stations, 57 with a price; the
+recommended stop was a Mobil at $3.30/gal, 0.4 miles and under a minute off the route, saving
+$1.05, while the cheapest gas, a Thorntons at $3.09/gal, kept only $0.18 after its 10-minute
+detour. Its figures differ from the measured run below because live prices and Routes detours
+move between fetches; that variability is a real property of the data.*
 
 For each station found along the route corridor, the app computes the **net benefit**:
 
@@ -223,10 +225,10 @@ headline. The tank size is pre-filled from the EPA size class of the looked-up c
 midsize, pickup …), labelled as an estimate and editable, because no free source publishes tank
 capacity.
 
-The screenshot shows why this matters, on the same Sarasota to Orlando run (131 miles, 27.2 mpg,
+The live run shows why this matters (the screenshot above is the synthetic mode at half a tank), on the same Sarasota to Orlando run (131 miles, 27.2 mpg,
 13-gallon tank, so 4.8 gallons for the trip). With a **full** tank the answer is "No stop
 needed". At **half** a tank (6.5 gallons, short of 4.8 plus the 2-gallon reserve) the best stop
-is the Mobil from the screenshot in section 4.2, buying 9.4 gallons. At a **quarter** tank the Mobil is out of reach
+is the Mobil from the live fetch in section 4.2, buying 9.4 gallons. At a **quarter** tank the Mobil is out of reach
 before the reserve, so the recommendation moves to a Chevron near the start of the route at
 $3.10/gal: **buy 10.3 gallons**, 1.9 miles and 7 minutes off the route, saving **$1.02**. The
 station that was best for a driver with fuel to spare is not even an option for one without.

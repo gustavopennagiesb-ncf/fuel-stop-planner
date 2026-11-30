@@ -11,3 +11,11 @@ __pycache__/
 .superpowers/
 reports/
 research_notes/
+
+# local working files, not part of the deliverable
+CLAUDE.md
+docs/demo-script.md
+docs/superpowers/
+docs/presentation/
+.devcontainer/
+.DS_Store
