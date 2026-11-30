@@ -637,10 +637,16 @@ fplan, _reachable, _out_of_reach, gallons_arg, ranked = _plan_and_rank(detoured)
 # (other gallons, unreachable stations dropped) the top of the ranking can still hold an
 # estimate. Measure those few as well (2 Routes calls each, memoized), then rank again, so the
 # recommendation and the options never rest on an estimated detour.
-_top_est = [s["id"] for s in ranked[:3] if s.get("detour_source") == "approx"]
-if _top_est:
+# A new measurement can reorder the ranking and lift another estimate into the top 3, so this
+# repeats (at most 6 rounds: 18 extra stations, 36 Routes calls in the worst case).
+_must = []
+for _round in range(6):
+    _top_est = [s["id"] for s in ranked[:3] if s.get("detour_source") == "approx"]
+    if not _top_est:
+        break
+    _must += _top_est
     detoured = compute_detours(
-        {**trip, "stations": priced}, must=_top_est,
+        {**trip, "stations": priced}, must=_must,
         priority=lambda sts: [r["id"] for r in rank_stations(
             sts, p_ref, float(st.session_state.get("gallons", DEFAULTS["gallons"])),
             mpg, vot, speed)])
