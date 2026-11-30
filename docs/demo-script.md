@@ -119,7 +119,10 @@ Say: "The app opens empty, so you can see every choice change it."
      then worth more (about $1.40 on Nov 26's prices).
 4. **Fuel gauge (1:15).** Open **How much fuel do you have?** → Fuel gauge. Set **F**: "No stop
    needed." Set **1/4**: "Now it only suggests stations I can reach before my reserve, and how
-   many gallons to buy."
+   many gallons to buy." (On Nov 29 with 32 mpg and a 16 gal tank: Chevron, buy 13 gal, saves
+   $1.17; the cheapest station *you can reach*, a Sam's Club at $3.07, loses $0.57 after its
+   10-minute detour. The When to fill up page then says to buy only what the trip needs.)
+   - Wait for each menu (Year, Make, Model) to load before typing in the next one.
 5. **Ask the assistant (1:15).** Click **Assistant** (bottom-right corner) and ask *"Should I
    fill up now or wait?"*. Point at the green **All numbers traced** badge: "Python computes every
    number; the model only writes the sentence, and a checker traces each number back to the
