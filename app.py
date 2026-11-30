@@ -1294,7 +1294,11 @@ elif _selected == ":material/analytics: EDA":
                   "Gaps, outliers and distributions, checked before trusting any forecast.")
     st.subheader("Exploratory analysis of weekly gasoline prices")
     c_a, c_b = st.columns(2)
-    z_thr = c_a.slider("Outlier threshold (SD of weekly change)", 2.0, 5.0, 3.0, 0.5)
+    z_thr = c_a.slider(
+        "Outlier threshold (SD of weekly change)", 2.0, 5.0, 3.0, 0.5,
+        help="How big a one-week price move must be to count as a price shock, in standard "
+             "deviations (SD) of the weekly change. Lower flags more weeks; higher flags only "
+             "the extreme ones.")
     treat = c_b.segmented_control(
         "Outlier treatment", ["keep", "interpolate"], default="keep", key="eda_treat",
         help="Price shocks can be real events; 'interpolate' replaces them by the average of "
@@ -1305,6 +1309,19 @@ elif _selected == ":material/analytics: EDA":
         d = series.loc[clean.index].copy()   # the weeks Florida is published
         d["florida"] = clean
         d = d.interpolate(limit_area="inside")
+        # The same weekly changes the flagging uses (forecast.weekly_changes_outliers).
+        _chg = raw.loc[rep["start"]:].interpolate(limit_area="inside").diff().dropna()
+        _sd_c = float(_chg.std()) * 100
+        st.info(
+            f"**How the threshold works.** A typical week moves the Florida price by about "
+            f"**{_sd_c:.1f}¢** (one standard deviation, SD, of the weekly change). At "
+            f"**{z_thr:g} SD**, a week is flagged as a price shock when its price moved more than "
+            f"about **{z_thr * _sd_c:.0f}¢** from the week before: **{rep['n_outliers_flagged']} "
+            "weeks** at this setting. Lower the threshold and more weeks count as shocks; raise "
+            "it and only the extreme ones do. The treatment then decides what to do with them: "
+            "*keep* them (they are real events, like hurricanes or wars) or *interpolate* them "
+            "(replace each by the average of the weeks around it, as you would for a data error).",
+            icon=":material/tune:")
 
         # ---- 1. Data quality ------------------------------------------------
         st.markdown("#### 1. Data quality")
