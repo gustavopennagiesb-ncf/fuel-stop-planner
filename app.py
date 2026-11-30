@@ -1096,8 +1096,8 @@ elif _selected == ":material/local_gas_station: Where to stop":
                          alt="All stations ranked by how much they save", column_config={
                 "name": "Station",
                 "price": st.column_config.NumberColumn("Price ($/gal)", format="$%.2f"),
-                "net_benefit": st.column_config.NumberColumn("You save ($)", format="$%.2f"),
-                "extra_minutes": st.column_config.NumberColumn("Detour (min)", format="%.0f min"),
+                "net_benefit": st.column_config.NumberColumn("You save ($)", format="dollar"),
+                "extra_minutes": st.column_config.NumberColumn("Detour (min)", format="%.1f min"),
                 "extra_miles": st.column_config.NumberColumn("Detour (miles)", format="%.1f mi")})
         with st.expander("How the saving is calculated", icon=":material/calculate:"):
             st.markdown(
