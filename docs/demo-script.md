@@ -29,7 +29,7 @@ already chosen). Say once that it is synthetic data; the badge in the sidebar sa
 | 3 | Six APIs, all JSON over HTTPS | 1:00 | 2:30 |
 | 4 | First: can we trust the data? | 1:00 | 3:30 |
 | 5 | What gas prices look like | 1:00 | 4:30 |
-| 6 | Florida moves with the whole U.S. | 1:00 | 5:30 |
+| 6 | Florida follows the U.S., but costs less | 1:00 | 5:30 |
 | 7 | Crude oil moves first; spring costs more | 1:00 | 6:30 |
 | 8 | What a stop really saves | 1:30 | 8:00 |
 | 9 | Tampa → Orlando, real data (then switch to the app) | 5:30 | 13:30 |
@@ -76,7 +76,14 @@ the U.S. average."
 
 **6. Florida and the U.S.** "Correlation means: do two things move together? 0 is no link, 1 is
 moving exactly together. Florida and U.S. weekly changes are at 0.80, in the same week: a very
-strong link. On the right, every dot is a week, and they sit on one straight line."
+strong link. That matters because a national signal, like crude oil on the next slide, also works
+for a Florida driver. On the right is the gap between the two prices: below zero means Florida is
+cheaper. It was cheaper in 76% of weeks, by 8 cents on average, and the gap has grown to about
+20 cents in 2026."
+
+*If asked how a state can be cheaper than the U.S.:* "The U.S. figure is an average; expensive
+states like California pull it up, so most states, Florida included, sit below it. Florida also
+gets its gasoline by ship from the cheap Gulf Coast refineries."
 
 **7. Crude oil and the season.** "Gas is made from crude oil. When crude changes, the pump price
 follows the same week and the next; after two weeks the effect is gone. So crude gives about a
