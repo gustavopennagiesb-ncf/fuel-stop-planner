@@ -677,7 +677,8 @@ with fill_slot:
              "more. For example, a 10 cent/gal gap on 12 gallons saves $1.20 before the detour "
              "costs.", disabled=not gallons_by_hand)
     if _app_chose and not 3.0 <= gallons_used <= 25.0:
-        st.caption(f"App's choice: {gallons_used:.1f} gal")
+        st.caption("App's choice: no fuel needed for this trip" if gallons_used < 0.05
+                   else f"App's choice: {gallons_used:.1f} gal")
 live = trip["mode"] == "google"
 best_id = rec["best"]["id"] if rec["verdict"] == "go" else None
 cheap = recommend.cheapest(ranked)

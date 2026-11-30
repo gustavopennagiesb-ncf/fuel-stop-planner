@@ -16,6 +16,12 @@ hold the same text; this file adds timing and the click-by-click demo.
 5. The day before (Nov 30), run **Sarasota → Orlando** once to check that the recommended stop still
    saves money and the cheapest station is still a different one (each search costs a few cents).
 
+**Weekly data on presentation day.** The slides use the EIA data through Nov 23 (1,227 weeks).
+EIA adds a new week every Monday, so on Tuesday the app may show 1,228 weeks and a new latest
+price and verdict; say "the app has this week's data, the slides are from last week". If EIA is
+slow (it timed out once on Nov 30), the app quietly uses its saved copy and the sidebar note says
+"EIA cached CSV": that is the fallback working, not an error.
+
 If the Wi-Fi fails during the demo: stop the app and run
 `FUEL_DEMO_TRIP=1 .venv/bin/streamlit run app.py` (synthetic data, opens with the demo trip
 already chosen). Say once that it is synthetic data; the badge in the sidebar says so too.
