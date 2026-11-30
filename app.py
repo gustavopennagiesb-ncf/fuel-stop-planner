@@ -1333,10 +1333,35 @@ elif _selected == ":material/analytics: EDA":
 
         # ---- 3. Outlier detection and treatment ----------------------------
         st.markdown("#### 3. Outlier detection and treatment")
-        comp = pd.DataFrame({"raw": raw, "treated": clean})
-        st.line_chart(comp.tail(520), alt="Raw and treated Florida weekly price, last ten years")
-        st.caption("Flagged points are weeks where the week-on-week change exceeded "
-                   f"{z_thr}× the historical standard deviation of changes.")
+        comp = pd.DataFrame({"raw": raw, "treated": clean}).dropna(subset=["raw"]).tail(520)
+        _flag = pd.to_datetime(rep["outlier_weeks"])
+        _in = [t for t in _flag if t in comp.index]
+        fig_out = go.Figure()
+        fig_out.add_scatter(x=comp.index, y=comp["raw"], mode="lines", name="Weekly price",
+                            line=dict(color="#6CB4FF", width=1.8))
+        if treat == "interpolate":
+            fig_out.add_scatter(x=comp.index, y=comp["treated"], mode="lines",
+                                name="After treatment", line=dict(color="#F5A453", width=1.8,
+                                                                  dash="dot"))
+        fig_out.add_scatter(x=_in, y=comp.loc[_in, "raw"], mode="markers",
+                            name="Price shock (flagged)",
+                            marker=dict(color="#F2685C", size=10, line=dict(color="#FFFFFF",
+                                                                           width=1)),
+                            hovertemplate="%{x|%b %d, %Y}: $%{y:.2f}<extra>flagged</extra>")
+        fig_out.update_layout(title="Florida weekly price, last ten years, with the flagged weeks",
+                              yaxis_title="$/gal", height=380, margin=dict(t=50, b=10),
+                              legend=dict(orientation="h", y=-0.15))
+        fig_out.update_xaxes(dtick="M12", tickformat="%Y")
+        st.plotly_chart(fig_out, width="stretch",
+                        alt="Florida weekly price over the last ten years with the flagged "
+                            "price-shock weeks marked as red dots")
+        st.caption(f"Red dots: weeks where the week-on-week change exceeded {z_thr}× the "
+                   f"historical standard deviation of changes ({len(_in)} of the "
+                   f"{len(_flag)} flagged weeks fall in these ten years; the rest are earlier). "
+                   + ("They are real events (Hurricane Irma in September 2017, the war in Ukraine in March 2022), so they are kept."
+                      if treat == "keep" else
+                      "With 'interpolate', each is replaced by the average of the weeks around it "
+                      "(dotted orange line)."))
 
         # ---- 4. Correlation analysis ----------------------------------------
         st.markdown("#### 4. Correlation analysis")
