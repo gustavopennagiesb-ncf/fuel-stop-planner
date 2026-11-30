@@ -1398,8 +1398,11 @@ elif _selected == ":material/analytics: EDA":
             + ("; they were replaced." if treat == "interpolate" else "; they were kept.")
             + f"\n- Florida and U.S. weekly price changes are **{corr_str} correlated** "
               f"(r = {corr_d:.2f})."
-            + f"\n- U.S. prices lead Florida by **{best_lag} week(s)** at the strongest lag "
-              f"(r = {lags[best_lag]:.2f})."
+            + (f"\n- The link is strongest **in the same week** (r = {lags[best_lag]:.2f}): "
+               "a U.S. change shows up in Florida right away, not weeks later."
+               if best_lag == 0 else
+               f"\n- U.S. prices lead Florida by **{best_lag} week(s)** at the strongest lag "
+               f"(r = {lags[best_lag]:.2f}).")
             + f"\n- The latest Florida price (${latest_fl:.2f}/gal) is **${gap_avg:.2f} "
               f"{vs_avg}** the 52-week average (${avg_52:.2f}/gal).",
             icon=":material/lightbulb:")
