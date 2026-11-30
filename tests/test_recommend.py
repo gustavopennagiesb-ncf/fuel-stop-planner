@@ -116,6 +116,12 @@ def test_describe_cheapest_when_it_is_also_the_recommended_stop():
     assert "$0.20 below" in detail and "also the recommended stop" in detail
 
 
+def test_describe_cheapest_says_you_can_reach_when_a_cheaper_one_is_out_of_reach():
+    a = st("Sams", 1.9, price=3.07, minutes=3.0)
+    head, _ = rc.describe_cheapest(a, p_ref=3.30, recommended_id="Sams", reachable_only=True)
+    assert head == "Cheapest gas you can reach: Sams at $3.07/gal"
+
+
 def test_describe_cheapest_when_the_detour_eats_the_saving():
     far = st("Far", -1.13, price=3.40, miles=6.2, minutes=8.3)
     head, detail = rc.describe_cheapest(far, p_ref=3.625, recommended_id="Near")

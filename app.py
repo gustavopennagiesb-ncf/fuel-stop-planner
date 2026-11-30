@@ -618,12 +618,14 @@ _gallons_slider = float(st.session_state.get("gallons", DEFAULTS["gallons"]))
 # from the plan, unless "Set gallons by hand" is on: then the slider's one number is used. The
 # headline, the options and the insight panel all read the same `detoured` and `gallons_arg`.
 fplan = None
+_out_of_reach = []
 gallons_arg = _gallons_slider
 if fuel_mode is not None and tmiles > 0:
     _reserve = driver.reserve_gallons(tank, "standard")
     _fuel_gal = fuelplan.fuel_on_board(fuel_mode, fuel_value, tank, mpg, _reserve)
     fplan = fuelplan.plan(detoured, trip["path"], _fuel_gal, tank, mpg, _reserve, p_ref)
     _reach = {sid: v["gallons"] for sid, v in fplan["per_station"].items() if v["reachable"]}
+    _out_of_reach = [s for s in detoured if s["id"] not in _reach]
     detoured = [s for s in detoured if s["id"] in _reach]
     if not gallons_by_hand:
         gallons_arg = _reach
@@ -658,6 +660,10 @@ live = trip["mode"] == "google"
 best_id = rec["best"]["id"] if rec["verdict"] == "go" else None
 cheap = recommend.cheapest(ranked)
 cheap_is_best = bool(cheap and best_id and cheap["id"] == best_id)
+# Under a fuel plan, `ranked` holds only reachable stations: when a cheaper one was dropped as
+# out of reach, "cheapest" must say "you can reach", not "on this route".
+_cheap_reach_only = bool(cheap and any(s.get("price") is not None and s["price"] < cheap["price"]
+                                       for s in _out_of_reach))
 
 _applied = st.session_state.get("trip_applied", ti.DEFAULT) if live else ti.DEFAULT
 _route = f'{_applied["origin"]["label"]} → {_applied["destination"]["label"]}'
@@ -806,7 +812,9 @@ elif _selected == ":material/local_gas_station: Where to stop":
                     st.html('<p class="fs-kicker">Recommended stop</p>')
                     st.header(title, anchor=False)
                     st.markdown("Saves you the most after the detour's extra fuel and time."
-                                + (" It is also the cheapest gas on this route."
+                                + ((" It is also the cheapest gas you can reach before your reserve."
+                                    if _cheap_reach_only else
+                                    " It is also the cheapest gas on this route.")
                                    if cheap_is_best else ""))
                     tiles = ([("Buy", f"{b['gallons']:.1f} gal",
                                "Worked out from your fuel level: fill up when this station is "
@@ -885,7 +893,8 @@ elif _selected == ":material/local_gas_station: Where to stop":
                        "Pick your car.")
         if cheap and not cheap_is_best:  # a cheaper station that the detour may not justify
             with st.container(border=True):
-                headline, detail = recommend.describe_cheapest(cheap, p_ref, best_id)
+                headline, detail = recommend.describe_cheapest(cheap, p_ref, best_id,
+                                                                reachable_only=_cheap_reach_only)
                 st.markdown(f"**{headline}**")
                 st.caption(detail)
                 if live and cheap["id"] != best_id:
@@ -1485,6 +1494,8 @@ def assistant_facts():
         if _app_chose:
             facts["gallons_to_buy"] = g
     facts.update(recommend.cheapest_facts(cheap, best))
+    if _cheap_reach_only and cheap is not None:
+        facts["cheapest_scope"] = "cheapest station you can reach; a cheaper one is out of reach"
     facts.update(recommend.what_if(best, p_ref, mpg, vot, g))
     facts.update(_timing_facts())
     return facts

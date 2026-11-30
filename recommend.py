@@ -84,8 +84,9 @@ def cheapest(ranked):
     return min(ranked, key=lambda s: (s["price"], -s["net_benefit"]), default=None)
 
 
-def describe_cheapest(station, p_ref, recommended_id=None):
-    """(headline, detail) for the cheapest station, including what its detour does to the saving."""
+def describe_cheapest(station, p_ref, recommended_id=None, reachable_only=False):
+    """(headline, detail) for the cheapest station, including what its detour does to the saving.
+    reachable_only: a cheaper station exists but is out of reach, so say "you can reach"."""
     gap = p_ref - station["price"]
     gap_text = (f"${gap:.2f} below" if gap >= 0.005 else f"${-gap:.2f} above")
     net = station["net_benefit"]
@@ -95,7 +96,8 @@ def describe_cheapest(station, p_ref, recommended_id=None):
               f"{minutes_label(station['extra_minutes'])} detour. Stopping there {outcome}.")
     if recommended_id is not None and station["id"] == recommended_id:
         detail += " This is also the recommended stop."
-    return (f"Cheapest gas on this route: {md_escape(station['name'])} at "
+    where = "you can reach" if reachable_only else "on this route"
+    return (f"Cheapest gas {where}: {md_escape(station['name'])} at "
             f"${station['price']:.2f}/gal", detail)
 
 
