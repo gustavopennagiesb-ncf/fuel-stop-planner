@@ -93,6 +93,14 @@ def test_the_forecast_table_includes_the_crude_model(monkeypatch):
     assert all(c.endswith("(¢)") for c in frame.columns if c != "Method")
 
 
+def test_the_model_test_sits_in_a_closed_section(monkeypatch):
+    app = open_tab(monkeypatch, TABS["when"])
+    exp = [e for e in app.expander if e.label == "How good is the forecast? (model test)"]
+    assert exp, "the model test section is missing"
+    assert exp[0].proto.expanded is False
+    assert any("Method" in getattr(d.value, "columns", []) for d in exp[0].dataframe)
+
+
 def test_when_tab_without_crude_keeps_the_old_answer(monkeypatch):
     from providers import fixtures
     real = fixtures.synthetic_eia

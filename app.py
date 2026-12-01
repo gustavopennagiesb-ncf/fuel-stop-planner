@@ -1271,11 +1271,14 @@ elif _selected == ":material/calendar_month: When to fill up":
             st.plotly_chart(figm, width="stretch",
                             alt="Average weekly price change by month, in cents per gallon")
 
-    with st.container(border=True):
-        card_header("Does any simple model beat 'next week = this week'?",
-                    "Each forecast is tested on weeks it had not seen yet (rolling test). The number is "
-                    "its average miss in cents per gallon; lower is better, green beats 'no change'.",
-                    ":material/query_stats:")
+    # The model test is the evidence behind the verdict, closed by default so the page leads with
+    # the answer; it opens on a click when someone asks "does the forecast really work?".
+    with st.expander("How good is the forecast? (model test)", icon=":material/query_stats:",
+                     expanded=False):
+        st.markdown("**Does any simple model beat 'next week = this week'?**")
+        st.caption("Each forecast is tested on weeks it had not seen yet (rolling test). The "
+                   "number is its average miss in cents per gallon; lower is better, green beats "
+                   "'no change'.")
         horizons = list(next(iter(ev.values())))
         table = pd.DataFrame([{"Method": names[m],
                                **{f"{h} week{'s' if h > 1 else ''} ahead (¢)":
