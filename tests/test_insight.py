@@ -100,6 +100,20 @@ def test_the_grid_reports_how_much_price_alone_costs_not_only_how_often():
     assert all((c["regret"] > 0) == (not c["cheapest_won"]) for c in grid["cells"])
 
 
+def test_the_typical_loss_is_the_median_over_the_scenarios_where_price_misled():
+    from statistics import median
+    stations = [st("a", 3.55, 100.0), st("b", 3.40, 1500.0)]
+    grid = insight.decision_grid(stations, 3.70, 27.2, 45.0)
+    misled = [c["regret"] for c in grid["cells"] if not c["cheapest_won"]]
+    assert 0 < len(misled) < grid["total"] / 2   # fewer than half mislead: a median over all is $0
+    assert grid["median_regret"] == round(median(misled), 2) > 0
+
+
+def test_the_typical_loss_is_zero_when_price_never_misleads():
+    stations = [st("a", 3.40, 100.0), st("b", 3.55, 3000.0)]
+    assert insight.decision_grid(stations, 3.70, 27.2, 45.0)["median_regret"] == 0.0
+
+
 def test_the_grid_of_nothing_is_empty_not_a_crash():
     grid = insight.decision_grid([], 3.70, 27.2, 45.0)
     assert grid["total"] == 20 and grid["misled"] == 0 and grid["share"] == 0.0

@@ -50,7 +50,8 @@ def decision_grid(stations, p_ref, mpg, speed_mph, gallons_values=GALLONS_GRID,
     """Rank the stations for every (gallons, value of time) pair and count where price misled.
 
     Each cell carries its `regret` in dollars, so the share (how often) comes with
-    `median_regret` and `max_regret` (how much), taken over all cells."""
+    `median_regret` (the typical loss over the cells where price misled, 0 when none did) and
+    `max_regret` (the worst case over all cells)."""
     cells = []
     for gallons in gallons_values:
         for vot in vot_values:
@@ -62,9 +63,10 @@ def decision_grid(stations, p_ref, mpg, speed_mph, gallons_values=GALLONS_GRID,
     total = len(cells)
     misled = sum(not c["cheapest_won"] for c in cells)
     regrets = [c["regret"] for c in cells]
+    misled_regrets = [c["regret"] for c in cells if not c["cheapest_won"]]
     return {"cells": cells, "total": total, "misled": misled,
             "share": misled / total if total else 0.0,
-            "median_regret": round(median(regrets), 2) if regrets else 0.0,
+            "median_regret": round(median(misled_regrets), 2) if misled_regrets else 0.0,
             "max_regret": max(regrets) if regrets else 0.0}
 
 
