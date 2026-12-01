@@ -373,7 +373,7 @@ def test_the_cheapest_question_expander_reports_a_share(monkeypatch):
     assert "**15 of 20 scenarios**" in text and "(75%)" in text
     assert "ranks **#5**" in text
     assert "$5.48/h or more" in text
-    assert "**$1.59**" in text and "**$5.43**" in text
+    assert "typical loss is **$2.57**" in text and "**$5.43**" in text
     assert len(found[0].dataframe) == 1  # 4 x 5 grid of dollars lost
 
 
@@ -405,6 +405,8 @@ def test_when_the_cheapest_is_also_the_best_the_insight_says_it_costs_nothing(mo
     assert not any("you'd save" in c.value and "less" in c.value for c in app.caption)
     expander = [e for e in app.expander if e.label == INSIGHT][0]
     assert "also first in the ranking" in " ".join(m.value for m in expander.markdown)
+    # No scenario misleads: no loss figure is quoted.
+    assert "Price alone was right in every scenario" in " ".join(m.value for m in expander.markdown)
 
 
 def test_no_priced_station_shows_no_insight_panel(monkeypatch):

@@ -89,7 +89,7 @@ def test_the_forecast_table_includes_the_crude_model(monkeypatch):
     assert frames, "the forecast comparison table is missing"
     frame = frames[0].value
     methods = list(frame["Method"])
-    assert methods[0].startswith("No change") and "Crude oil + momentum" in methods
+    assert methods[0].startswith("No change") and "Crude oil + last week's change" in methods
     assert all(c.endswith("(¢)") for c in frame.columns if c != "Method")
 
 

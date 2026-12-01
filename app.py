@@ -317,7 +317,7 @@ with choices.popover("Pick your car", icon=":material/directions_car:", width="s
                        "gasoline, so they overstate gasoline-only mpg. Check the mpg by hand.")
         kind = st.segmented_control(
             "Which EPA figure", fueleconomy.KINDS, default="combined", key="epa_kind",
-            help="city: stop-and-go (closest to delivery driving). highway: steady speed. "
+            help="city: stop-and-go driving. highway: steady speed. "
                  "combined: 55% city / 45% highway.") or "combined"
         looked_up = fueleconomy.mpg_for(car, kind)
         if looked_up and st.session_state.get("mpg_applied") != (car["id"], kind):
@@ -356,8 +356,10 @@ with choices.popover("How much fuel do you have?", icon=":material/local_gas_sta
         fuel_mode, fuel_value = "gauge", GAUGE_LEVELS.index(gauge_label)
     elif fuel_input_mode == "Miles left":
         st.session_state.setdefault("fuel_miles_left", 50.0)
-        fuel_value = st.number_input("Miles until the reserve light", min_value=0.0,
+        fuel_value = st.number_input("Miles you can still drive before the reserve", min_value=0.0,
                                      max_value=900.0, step=5.0, key="fuel_miles_left")
+        st.caption("The app keeps a reserve of 15% of the tank (at least 2 gal) and never "
+                   "plans below it.")
         fuel_mode = "miles"
     else:
         st.caption("Optional. Tell the app how much fuel you have and it can plan how much "
@@ -521,8 +523,9 @@ with st.sidebar:
              "rate. For example, at $20/h a 10 minute detour costs about $3.33.")
     speed = slider_with_number(
         "Average speed on detours (mph)", 20.0, 70.0, DEFAULTS["speed_mph"], 1.0, "speed",
-        help="Used to turn detour miles into detour minutes. For example, 2 extra miles at 30 "
-             "mph is 4 minutes.")
+        help="Used only where the detour time is estimated (stations Google Routes did not "
+             "measure) and on the Sensitivity page. For example, an estimated 2-mile detour at 30 "
+             "mph takes 4 minutes. Measured detours use Google's drive time.")
 
     sidebar_label("Data")
     if SYNTHETIC:
@@ -706,19 +709,19 @@ if _selected == ":material/help: How to use":
         "**Start here:** the app opens empty. The strip at the top of the page has three "
         "buttons. *Where are you going?* sets the route (press *Find stations*), *Pick your "
         "car* sets your mpg, tank and fuel grade (look the car up or set its mpg), and *How "
-        "much fuel do you have?* (fuel gauge or miles to the reserve light) lets the app tell "
+        "much fuel do you have?* (fuel gauge or miles you can still drive before the reserve) lets the app tell "
         "you whether you need to stop at all and how many gallons to buy. The sidebar holds the "
         "fill-up and time settings (gallons, value of your time, speed). Hover the small (?) "
         "next to a control for a tip. Every page reads those values. *Start over* clears the "
         "route, the car and the fuel level.\n\n"
         "**Which tab should I open?**\n"
         "- *I am on a trip and want the best station on the way* → **Where to stop**. Edit any "
-        "price in the table (typed prices always work). The app ranks stations by net benefit: "
-        "fuel saved minus the extra fuel and time of the detour. With your fuel level set, it "
+        "price in the table (typed prices always work). The app ranks stations by what you really save: "
+        "the price difference on your gallons, minus the fuel and time the detour costs. With your fuel level set, it "
         "says *No stop needed* or which reachable station to use and how many gallons to buy.\n"
         "- *Is this a good week to fill up?* → **When to fill up**: weekly Florida/U.S. prices "
         "and a verdict (wait a week, fill up now, or no clear signal) from crude oil and "
-        "price momentum, with its track record, plus a check of whether any simple forecast "
+        "last week's change, with its track record, plus a check of whether any simple forecast "
         "beats guessing 'next week = this week'.\n"
         "- *How much is a detour worth?* → **Sensitivity**: extra miles a detour is worth for "
         "each price gap.\n"
@@ -732,6 +735,8 @@ if _selected == ":material/help: How to use":
         "Not financial advice.")
     with st.expander("Glossary"):
         st.markdown(
+            "- **Reserve**: the fuel the app never plans to use: 15% of the tank, at least 2 gallons. "
+            "Stations you cannot reach before it are left out.\n"
             "- **You save**: the net dollars you gain by stopping at a cheaper station, "
             "after the extra fuel and time of the detour are subtracted. Positive = worth it.\n"
             "- **Gas price on your route**: the typical price at stations along your direct "
@@ -847,8 +852,8 @@ elif _selected == ":material/local_gas_station: Where to stop":
                               ("You save", f"${b['net_benefit']:.2f}",
                                "After the extra fuel and your time on the detour."),
                               ("Detour", f"{b['extra_miles']:.1f} mi",
-                               "Measured with Google Routes on the road around the station, "
-                               "beyond the exit any stop needs."
+                               "Measured with Google Routes: the extra driving compared with the "
+                               "easiest stop on your route."
                                if b.get("detour_source") == "routes" else
                                "Estimated as a straight out-and-back from the route, not "
                                "measured on roads."),
@@ -1040,9 +1045,12 @@ elif _selected == ":material/local_gas_station: Where to stop":
                             f"**{grid['misled']} of {grid['total']} scenarios** "
                             f"({grid['share'] * 100:.0f}%) tested across different fill-up sizes "
                             f"and how much you value your time.")
-                st.markdown(f"The typical loss from going by price alone: "
-                            f"**${grid['median_regret']:.2f}** per fill-up "
-                            f"(worst case: **${grid['max_regret']:.2f}**).")
+                if grid["misled"]:
+                    st.markdown(f"When price alone is wrong, the typical loss is "
+                                f"**${grid['median_regret']:.2f}** per fill-up "
+                                f"(worst case: **${grid['max_regret']:.2f}**).")
+                else:
+                    st.markdown("Price alone was right in every scenario.")
                 if rank_gap == 1:
                     st.markdown("Right now the cheapest station is also first in the ranking.")
                 else:
@@ -1052,9 +1060,9 @@ elif _selected == ":material/local_gas_station: Where to stop":
                     st.markdown(f"At {gallons_used:g} gallons the best station stays the same "
                                 f"regardless of how you value your time.")
                 else:
-                    st.markdown(f"At {gallons_used:g} gallons the best station changes once your time "
-                                f"is worth **${flip:.2f}/h or more** — adjust the slider in the "
-                                f"sidebar to see.")
+                    st.markdown(f"At {gallons_used:g} gallons the best station at $0/h stops being "
+                                f"best once your time is worth **${flip:.2f}/h or more** — "
+                                f"adjust the slider in the sidebar to see.")
                 table = pd.DataFrame(
                     {f"${v:g}/h": [next(c["regret"] for c in grid["cells"]
                                         if c["gallons"] == g and c["vot"] == v)
@@ -1084,7 +1092,7 @@ elif _selected == ":material/local_gas_station: Where to stop":
                     mode="markers",
                     marker=dict(size=11, color=[r["net_benefit"] for r in ranked],
                                 colorscale="RdYlGn", cmid=0, showscale=True,
-                                colorbar=dict(title="Net $")),
+                                colorbar=dict(title="You save ($)")),
                     text=[f"{r['name']}: ${r['price']:.2f} (net ${r['net_benefit']:.2f})"
                           for r in ranked], name="Stations"))
                 if rec["verdict"] == "go":
@@ -1132,13 +1140,14 @@ elif _selected == ":material/local_gas_station: Where to stop":
                 "around the station) for the best-ranked stations and a straight out-and-back "
                 "estimate for the rest. Every stop means leaving the road, a stop on your route "
                 "too, so the detour counts only what a station adds over the easiest stop. "
-                "The **time cost** uses the value you set in the sidebar.")
+                "The **time cost** uses the value you set in the sidebar. Measured detours use "
+                "Google's drive time; the speed slider only changes estimated detours.")
 
 # ---------------------------------------------------------------- when to fill up
 elif _selected == ":material/calendar_month: When to fill up":
-    page_question("Is it worth timing your fill-up to the weekly price?",
-                  "Tests whether any simple forecast beats guessing no change: that next "
-                  "week's price equals this week's.")
+    page_question("Should you fill up now or wait a week?",
+                  "Uses crude oil prices and last week's change to forecast next week's "
+                  "price, and shows how often that forecast was right.")
     s_fl = series["florida"].dropna()
     has_crude = "wti" in series and series["wti"].reindex(s_fl.index).notna().any()
     crude_gal = (series["wti"].reindex(s_fl.index) / 42.0).to_numpy() if has_crude else None
@@ -1148,7 +1157,7 @@ elif _selected == ":material/calendar_month: When to fill up":
     ev = _forecast_eval(s_fl.to_numpy(), methods, crude_gal)
     sig, track_rec = (_signal_and_record(s_fl.to_numpy(), crude_gal, tuple(s_fl.index))
                       if has_crude else (None, None))
-    names = {**FORECAST_NAMES, "crude": "Crude oil + momentum"}
+    names = {**FORECAST_NAMES, "crude": "Crude oil + last week's change"}
     # Best non-naive method at any horizon; within TIE of 1.00 counts as no better than naive.
     best_m, best_h = min(((m, h) for m in ev if m != "naive" for h in ev[m]),
                          key=lambda mh: ev[mh[0]][mh[1]]["ratio_to_naive"])
@@ -1246,7 +1255,7 @@ elif _selected == ":material/calendar_month: When to fill up":
                             alt="Correlation of crude-oil changes with Florida pump changes "
                                 "by weeks of lag")
             mom = lagged_corr(s_fl, s_fl, 1)[1]
-            st.caption(f"Momentum: last week's pump change correlates {mom:+.2f} with this "
+            st.caption(f"Last week's pump change correlates {mom:+.2f} with this "
                        "week's.")
 
         with st.container(border=True):
@@ -1264,8 +1273,8 @@ elif _selected == ":material/calendar_month: When to fill up":
 
     with st.container(border=True):
         card_header("Does any simple model beat 'next week = this week'?",
-                    "Rolling-origin evaluation on the Florida series: each forecast's average "
-                    "miss in cents per gallon. Lower is better; green marks a win over guessing no change.",
+                    "Each forecast is tested on weeks it had not seen yet (rolling test). The number is "
+                    "its average miss in cents per gallon; lower is better, green beats 'no change'.",
                     ":material/query_stats:")
         horizons = list(next(iter(ev.values())))
         table = pd.DataFrame([{"Method": names[m],
@@ -1412,8 +1421,8 @@ elif _selected == ":material/analytics: EDA":
             st.plotly_chart(_fig_gap, width="stretch",
                             alt="Line chart of the Florida minus U.S. price gap in cents per gallon")
         this_year = gap[gap.index.year == gap.index[-1].year]
-        st.caption(f"Weekly changes move together: r = {corr_d:.2f} in the same week, so the "
-                   f"national crude signal applies to Florida. Florida was cheaper in "
+        st.caption(f"Florida and U.S. weekly changes move together (r = {corr_d:.2f} in the same "
+                   f"week), so national price news reaches Florida at once. Florida was cheaper in "
                    f"{(gap < 0).mean() * 100:.0f}% of weeks, by {-gap.mean():.0f}¢ on average; "
                    f"{gap.index[-1].year} average: {this_year.mean():+.0f}¢.")
         col_sc, col_hist = st.columns(2)
@@ -1494,7 +1503,7 @@ elif _selected == ":material/analytics: EDA":
                      "n_outliers_flagged": rep["n_outliers_flagged"],
                      "latest_florida": round(float(clean.iloc[-1]), 2),
                      "corr_changes": round(float(corr_d), 2), "best_lag_weeks": best_lag,
-                     "best_method": {**FORECAST_NAMES, "crude": "Crude oil + momentum"}[best_m],
+                     "best_method": {**FORECAST_NAMES, "crude": "Crude oil + last week's change"}[best_m],
                      "best_ratio": round(ev_eda[best_m][1]["ratio_to_naive"], 2)}
         st.markdown("**AI summary of this analysis**")
         eda_llm = _llm_provider()
@@ -1520,8 +1529,11 @@ elif _selected == ":material/calculate: Sensitivity":
     page_question("How many extra miles of detour is a price gap worth?",
                   "At your mpg (Pick your car) and value of time (sidebar).")
     st.subheader("How far is a detour worth it?")
-    st.write("Break-even extra miles for a price gap (columns, $/gal) and value of time "
-             "(rows, $/h), using your gallons, mpg and speed.")
+    _gal_note = (f"{gallons_used:g} gal (the amount the plan buys; turn on Set gallons by "
+                 f"hand to change it)" if _app_chose else f"{gallons_used:g} gal")
+    st.write("The farthest detour (extra miles) that still saves money, for a price gap "
+             "(columns, $/gal) and value of time (rows, $/h), using "
+             f"{_gal_note}, your mpg ({mpg:g}) and {speed:g} mph.")
     if True:
         ref = p_ref if p_ref else 3.6
         sens = sensitivity_table(gallons_used, ref, mpg, speed)
@@ -1536,9 +1548,9 @@ elif _selected == ":material/calculate: Sensitivity":
         heat.update_xaxes(type="category")
         heat.update_yaxes(type="category")
         st.plotly_chart(heat, width="stretch",
-                        alt="Heat map of break-even extra miles by price gap and value of time")
+                        alt="Heat map of the farthest detour in extra miles that still saves money, by price gap and value of time")
         with st.expander("See the numbers as a table", icon=":material/table:"):
-            st.dataframe(df_s, alt="Break-even extra miles by price gap and value of time")
+            st.dataframe(df_s, alt="The farthest detour in extra miles that still saves money, by price gap and value of time")
 
 # ---------------------------------------------------------------- AI explanation
 
