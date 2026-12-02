@@ -4,7 +4,7 @@ from pathlib import Path
 import requests
 from streamlit.testing.v1 import AppTest
 
-from providers import fueleconomy
+from fuelstop.providers import fueleconomy
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
 
@@ -61,7 +61,7 @@ def test_no_toggle_when_fuel_is_not_set(monkeypatch):
 import pytest
 import streamlit as st
 
-import fuelplan
+from fuelstop.core import fuelplan
 from tests.test_car_lookup import CAR, fake_get_for, pick_car
 
 PICKUP = {**CAR, "VClass": "Standard Pickup Trucks 4WD"}
@@ -175,7 +175,7 @@ def test_no_fuel_level_keeps_todays_headline(monkeypatch):
 
 
 # --- final review fixes ----------------------------------------------------------------------
-import llm
+from fuelstop import llm
 
 
 def _no_llm(monkeypatch):

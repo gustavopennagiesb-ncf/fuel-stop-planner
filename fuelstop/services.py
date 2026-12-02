@@ -4,11 +4,11 @@ import time
 
 import pandas as pd
 
-import config
-from geo import corridor_filter, decode_polyline, point_along, route_position, sample_points
-from providers import eia, fixtures, places, routes
+from fuelstop import config
+from fuelstop.core.geo import corridor_filter, decode_polyline, point_along, route_position, sample_points
+from fuelstop.providers import eia, fixtures, places, routes
 
-CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "eia_weekly.csv")
+CACHE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "eia_weekly.csv")
 
 
 def load_series(provider: str = None):

@@ -11,32 +11,27 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
-from envfile import load_dotenv, load_secrets
+from fuelstop.envfile import load_dotenv, load_secrets
 
 # Both run before `import config`, which reads the environment at import time. A real shell
 # variable wins over .env, which wins over Streamlit secrets (how keys arrive on Streamlit Cloud).
 load_dotenv()
 load_secrets()
 
-import config  # noqa: E402
-import driver
-import fuelplan
-import insight
-import location
-import places_autocomplete
-import maps_links
-import recommend
-import trip_input as ti
-from detour import (DEFAULTS, breakeven_miles, rank_stations, reference_price,
-                    sensitivity_table)
-from forecast import (METHODS, SIGNAL_THRESHOLD, crude_model, lagged_corr, timing_facts,
-                      monthly_change_profile, rolling_origin_eval, signal_and_record,
-                      signal_text, signed_cents,
-                      treat_series)
-from gmap import build_map_html
-from llm import AnthropicProvider, GroqProvider, ask, explain
-from providers import fueleconomy
-from services import compute_detours, load_series, load_trip
+from fuelstop import config  # noqa: E402
+from fuelstop.core import driver, fuelplan, insight, recommend
+from fuelstop.core.detour import (DEFAULTS, breakeven_miles, rank_stations, reference_price,
+                                  sensitivity_table)
+from fuelstop.core.forecast import (METHODS, SIGNAL_THRESHOLD, crude_model, lagged_corr,
+                                    monthly_change_profile, rolling_origin_eval,
+                                    signal_and_record, signal_text, signed_cents, timing_facts,
+                                    treat_series)
+from fuelstop.llm import AnthropicProvider, GroqProvider, ask, explain
+from fuelstop.providers import fueleconomy
+from fuelstop.services import compute_detours, load_series, load_trip
+from fuelstop.ui import location, maps_links, places_autocomplete
+from fuelstop.ui import trip_input as ti
+from fuelstop.ui.gmap import build_map_html
 
 FORECAST_TIE = 0.02  # assumption: a ratio within 2% of "no change" is noise, not a win
 FORECAST_NAMES = {"naive": "No change (next week = this week)", "drift": "Drift (recent trend)",

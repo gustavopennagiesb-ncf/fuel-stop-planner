@@ -6,9 +6,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest
 
-import detour
-import insight
-import recommend as rc
+from fuelstop.core import detour
+from fuelstop.core import insight
+from fuelstop.core import recommend as rc
 
 NEAR = {"id": "near", "name": "Near", "price": 3.55, "off_route_m": 100.0, "lat": 27.5, "lng": -82.5}
 FAR_CHEAP = {"id": "far", "name": "Far Cheap", "price": 3.40, "off_route_m": 6000.0, "lat": 27.6, "lng": -82.6}
@@ -155,7 +155,7 @@ def test_missing_prices_give_nothing_to_show():
 
 
 def test_flip_point_accepts_a_per_station_mapping():
-    import services
+    from fuelstop import services
     sts = [s for s in services.load_trip(None, None, 3000, provider="fixture")["stations"]
            if s["price"] is not None]
     assert insight.flip_point(sts, 3.5, {s["id"]: 10 for s in sts}, 27, 45) == \

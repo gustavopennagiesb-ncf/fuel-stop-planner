@@ -4,7 +4,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-import maps_links as ml
+from fuelstop.ui import maps_links as ml
 
 
 def query(url):

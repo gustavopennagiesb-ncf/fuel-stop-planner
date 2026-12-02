@@ -1,7 +1,7 @@
 """Parsing what the browser's address box sends back. Everything from the browser is untrusted."""
 import pytest
 
-import places_autocomplete as pa
+from fuelstop.ui import places_autocomplete as pa
 
 GOOD = {"lat": 28.5383, "lng": -81.3792, "label": "Orlando, FL, USA", "place_id": "ChIJabc_DEF-1"}
 

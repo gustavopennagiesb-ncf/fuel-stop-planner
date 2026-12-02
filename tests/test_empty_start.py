@@ -7,8 +7,8 @@ import requests
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import config
-from providers import fueleconomy
+from fuelstop import config
+from fuelstop.providers import fueleconomy
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
 WHERE = ":material/local_gas_station: Where to stop"

@@ -12,8 +12,8 @@ the route, the prices or the hour and the numbers change with them.
 import math
 from statistics import median
 
-import detour
-import recommend
+from fuelstop.core import detour
+from fuelstop.core import recommend
 
 GALLONS_GRID = (5.0, 10.0, 15.0, 20.0)
 VOT_GRID = (0.0, 10.0, 20.0, 30.0, 40.0)

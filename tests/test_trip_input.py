@@ -1,6 +1,6 @@
 """The trip as the user entered it: a typed address, a place picked from the suggestions, or the
 current location. Pure helpers; no Streamlit."""
-import trip_input as trip
+from fuelstop.ui import trip_input as trip
 
 
 def test_a_typed_address_is_a_place_with_only_a_label():

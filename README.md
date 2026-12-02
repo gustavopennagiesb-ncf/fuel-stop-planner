@@ -34,8 +34,8 @@ calculation. Not financial advice: historical data and arithmetic only.
 
 ## Data sources
 
-Every API returns **JSON** over HTTPS. Retrieval and parsing live in `providers/` (one module per
-API, no UI code); `services.py` chooses between them with `PROVIDER`.
+Every API returns **JSON** over HTTPS. Retrieval and parsing live in `fuelstop/providers/` (one module per
+API, no UI code); `fuelstop/services.py` chooses between them with `PROVIDER`.
 
 | Need | Source | Endpoint | Key | What is read |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ API, no UI code); `services.py` chooses between them with `PROVIDER`.
 | Plain-language text | Groq (OpenAI-compatible), else Anthropic | chat completions / messages | optional | the model's text, with every number checked |
 
 Both Google calls send a **field mask**, so only the fields above are requested and billed, and
-call counts are capped in `config.py`.
+call counts are capped in `fuelstop/config.py`.
 
 **Stored data.** `data/eia_weekly.csv` is the weekly EIA series (`period`, `florida`, `us`, `wti`):
 public U.S. government data, refreshed when the API answers and used as a fallback when it does
@@ -80,7 +80,7 @@ Needs **Python 3.11 or newer** (built and tested on 3.12). Versions are pinned i
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/streamlit run app.py            # synthetic data, no keys needed
-.venv/bin/python -m pytest -q             # 404 tests, no network and no keys
+.venv/bin/python -m pytest -q             # 407 tests, no network and no keys
 ```
 
 The app opens empty: choose the route (*Find stations*) and the car. `FUEL_DEMO_TRIP=1` opens
@@ -99,15 +99,28 @@ never reaches the browser. Without a Google key the app falls back to synthetic 
 
 ## Structure
 
-- `app.py` — the Streamlit interface; `.streamlit/config.toml` — dark theme
-- `services.py` — provider switch, detour measurement; `config.py` — settings and API call caps
-- `providers/` — `eia.py`, `places.py`, `routes.py`, `fueleconomy.py`, `fixtures.py` (synthetic data)
-- `detour.py` net benefit and break-even · `recommend.py` the answer · `insight.py` cheapest vs best
-- `fuelplan.py` reachability and gallons · `driver.py` fuel reserve · `forecast.py` models and verdict
-- `geo.py` polyline and corridor · `gmap.py` Google map · `maps_links.py` Google Maps links
-- `llm.py` assistant, number validator and template fallback
-- `location.py`, `places_autocomplete.py`, `trip_input.py` — browser location and address search
-- `tests/` — 404 unit and app tests (`pytest`)
+```
+app.py               the Streamlit interface (start here)
+fuelstop/            the code behind it
+├── core/            pure calculations, no network and no interface
+│   ├── detour.py        net benefit and break-even miles
+│   ├── recommend.py     the answer: go, skip or no stop
+│   ├── insight.py       cheapest station vs best station
+│   ├── fuelplan.py      reachable stations and gallons to buy
+│   ├── driver.py        fuel reserve
+│   ├── forecast.py      forecast models, verdict and track record
+│   └── geo.py           route polyline and corridor
+├── providers/       one module per API (EIA, Places, Routes, fueleconomy.gov) + synthetic data
+├── ui/              Google map, map links, address search, browser location
+├── services.py      chooses real or synthetic data, measures detours
+├── llm.py           assistant, number validator and template fallback
+├── config.py        settings and API call caps
+└── envfile.py       reads the keys from .env or Streamlit secrets
+data/                weekly EIA series (CSV)
+docs/                project report and screenshots
+scripts/             live check of the APIs
+tests/               407 unit and app tests
+```
 
 ## Privacy and terms
 

@@ -8,14 +8,14 @@ import pandas as pd
 import pytest
 import requests
 
-import geo
-from detour import breakeven_miles, net_benefit, rank_stations, reference_price, sensitivity_table
-from forecast import (SIGNAL_THRESHOLD, crude_model, crude_signal, lagged_corr, monthly_change_profile, naive,
+from fuelstop.core import geo
+from fuelstop.core.detour import breakeven_miles, net_benefit, rank_stations, reference_price, sensitivity_table
+from fuelstop.core.forecast import (SIGNAL_THRESHOLD, crude_model, crude_signal, lagged_corr, monthly_change_profile, naive,
                       rolling_origin_eval, signal_and_record, signal_text, signal_track_record, signed_cents, treat_series, weekly_changes_outliers)
-from geo import corridor_filter, decode_polyline, encode_polyline, haversine_m, path_length_m
-from llm import AnthropicProvider, GroqProvider, ask, explain, template_explanation, validate
-from providers import eia, fixtures, places, routes
-from services import compute_detours, load_series, load_trip
+from fuelstop.core.geo import corridor_filter, decode_polyline, encode_polyline, haversine_m, path_length_m
+from fuelstop.llm import AnthropicProvider, GroqProvider, ask, explain, template_explanation, validate
+from fuelstop.providers import eia, fixtures, places, routes
+from fuelstop.services import compute_detours, load_series, load_trip
 
 
 # ---- geo -----------------------------------------------------------------------------
@@ -203,14 +203,14 @@ def test_groq_provider_complete_uses_requests(monkeypatch):
     fake_requests = types.SimpleNamespace(
         post=lambda url, headers, json, timeout: FakeResp()
     )
-    monkeypatch.setattr("llm.requests", fake_requests, raising=False)
+    monkeypatch.setattr("fuelstop.llm.requests", fake_requests, raising=False)
     # Patch requests inside the groq provider's import
     import sys, unittest.mock as mock
     with mock.patch.dict(sys.modules, {"requests": fake_requests}):
         p = GroqProvider(api_key="gsk_test")
         # complete() does `import requests as _req` inside the method
         import importlib
-        import llm as llm_mod
+        from fuelstop import llm as llm_mod
         original = None
         try:
             import requests as real_requests
@@ -338,7 +338,7 @@ def test_ask_qa_without_provider_says_it_needs_llm():
 
 
 def test_series_csv_roundtrip(tmp_path):
-    from services import load_cached_series, save_series
+    from fuelstop.services import load_cached_series, save_series
     df = fixtures.synthetic_eia().head(60)
     p = str(tmp_path / "d" / "eia.csv")
     save_series(df, p)
@@ -419,7 +419,7 @@ def test_a_working_llm_reports_no_error():
 
 
 def test_net_benefit_never_exceeds_the_gross_saving():
-    import detour as d
+    from fuelstop.core import detour as d
     stations = [{"id": str(i), "name": str(i), "price": p, "off_route_m": off, "lat": 0, "lng": 0}
                 for i, (p, off) in enumerate([(3.3, 0.0), (3.5, 50.0), (3.4, 4000.0)])]
     for r in d.rank_stations(stations, 3.70, 10.0, 27.2, 19.0, 45.0):
@@ -516,7 +516,7 @@ def test_sensitivity_prices_each_column_at_the_cheaper_station():
 
 
 def test_point_along_walks_the_path_and_clamps():
-    from geo import haversine_m, point_along
+    from fuelstop.core.geo import haversine_m, point_along
     path = [(27.0, -82.0), (27.1, -82.0), (27.2, -82.0)]
     leg = haversine_m(path[0], path[1])
     assert point_along(path, -5) == path[0]
@@ -684,7 +684,7 @@ def test_signal_text_prints_one_decimal_gallons_and_calls_zero_moves_flat():
 
 
 def test_save_series_keeps_the_cached_crude_when_the_new_fetch_lacks_it(tmp_path):
-    from services import load_cached_series, save_series
+    from fuelstop.services import load_cached_series, save_series
     df = fixtures.synthetic_eia().head(60)
     p = str(tmp_path / "eia.csv")
     save_series(df, p)
@@ -699,8 +699,8 @@ def test_save_series_keeps_the_cached_crude_when_the_new_fetch_lacks_it(tmp_path
 def test_a_live_load_without_crude_uses_the_cached_crude_in_the_session(tmp_path, monkeypatch):
     """EIA can answer for retail and time out for crude: the page must still get the crude
     weeks saved earlier, not only the file on disk."""
-    import config
-    import services
+    from fuelstop import config
+    from fuelstop import services
     df = fixtures.synthetic_eia().head(60)
     p = str(tmp_path / "eia.csv")
     services.save_series(df, p)

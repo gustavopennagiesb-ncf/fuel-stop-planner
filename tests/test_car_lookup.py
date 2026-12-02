@@ -6,7 +6,7 @@ import requests
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from providers import fueleconomy
+from fuelstop.providers import fueleconomy
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
 CAR = {"id": 47085, "year": "2024", "make": "Toyota", "model": "Camry", "fuelType": "Regular",

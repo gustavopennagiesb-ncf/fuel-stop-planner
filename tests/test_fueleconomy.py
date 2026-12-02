@@ -5,7 +5,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import pytest
 
-from providers import fueleconomy as fe
+from fuelstop.providers import fueleconomy as fe
 
 CAMRY = {"id": 47085, "year": "2024", "make": "Toyota", "model": "Camry", "fuelType": "Regular",
          "comb08": "26", "city08": "22", "highway08": "33", "tankSize": None}

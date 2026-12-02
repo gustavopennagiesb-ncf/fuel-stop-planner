@@ -24,7 +24,7 @@ Other assumptions:
 
 import math
 
-import geo
+from fuelstop.core import geo
 
 METERS_PER_MILE = 1609.344
 FALLBACK_TANK_GAL = 13.0

@@ -8,7 +8,7 @@ Cloud. A variable already in the real environment always wins over both.
 import os
 import pathlib
 
-DEFAULT_PATH = pathlib.Path(__file__).resolve().parent / ".env"
+DEFAULT_PATH = pathlib.Path(__file__).resolve().parents[1] / ".env"
 
 
 def load_dotenv(path=DEFAULT_PATH):

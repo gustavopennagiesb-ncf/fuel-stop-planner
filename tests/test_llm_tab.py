@@ -7,8 +7,8 @@ import requests
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import llm
-from providers import fueleconomy
+from fuelstop import llm
+from fuelstop.providers import fueleconomy
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
 

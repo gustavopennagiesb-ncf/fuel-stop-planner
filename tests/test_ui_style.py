@@ -9,7 +9,7 @@ import requests
 from streamlit.testing.v1 import AppTest
 
 import ui_style
-from providers import fueleconomy
+from fuelstop.providers import fueleconomy
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app.py"

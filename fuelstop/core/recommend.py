@@ -7,7 +7,7 @@ The default minimum is an assumption: below about 50 cents the saving is not wor
 """
 import re
 
-from detour import net_benefit
+from fuelstop.core.detour import net_benefit
 
 MIN_SAVING_DEFAULT = 0.50
 _MD_SPECIAL = re.compile(r"([\\`*_\[\]()#$<>|~])")

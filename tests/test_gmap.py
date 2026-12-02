@@ -3,7 +3,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from gmap import build_map_html
+from fuelstop.ui.gmap import build_map_html
 
 RANKED = [{"lat": 27.6, "lng": -82.3, "name": "Shell</script><b>x", "price": 3.459,
            "net_benefit": 1.234}]
@@ -36,7 +36,7 @@ def test_no_best_id_marks_nothing():
 
 
 def test_the_compact_map_is_a_static_preview():
-    from gmap import build_map_html
+    from fuelstop.ui.gmap import build_map_html
     s = {"id": "a", "name": "A", "lat": 27.5, "lng": -82.4, "price": 3.3, "net_benefit": 0.5}
     small = build_map_html("k", [(27.3, -82.5), (27.6, -82.3)], [s], best_id="a", compact=True)
     big = build_map_html("k", [(27.3, -82.5), (27.6, -82.3)], [s], best_id="a")

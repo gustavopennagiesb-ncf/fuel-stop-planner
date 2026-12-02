@@ -3,7 +3,7 @@ data: never commit recorded Google responses, because Places content may not be 
 import numpy as np
 import pandas as pd
 
-from geo import encode_polyline
+from fuelstop.core.geo import encode_polyline
 
 WAYPOINTS = [(27.3364, -82.5307), (27.9506, -82.4572), (28.0395, -81.9498), (28.5383, -81.3792)]
 ROUTE_NAME = "Sarasota -> Orlando (synthetic route)"

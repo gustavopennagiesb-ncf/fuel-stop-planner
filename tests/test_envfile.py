@@ -4,8 +4,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-import envfile
-from envfile import load_dotenv
+from fuelstop import envfile
+from fuelstop.envfile import load_dotenv
 
 
 def test_load_dotenv_trims_spaces_and_quotes_and_keeps_existing(tmp_path, monkeypatch):

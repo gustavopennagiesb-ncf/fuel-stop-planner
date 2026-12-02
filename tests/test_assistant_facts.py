@@ -7,10 +7,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import pytest
 
-import recommend
-from detour import net_benefit
-from forecast import timing_facts
-from llm import ask, template_answer, template_eda_summary
+from fuelstop.core import recommend
+from fuelstop.core.detour import net_benefit
+from fuelstop.core.forecast import timing_facts
+from fuelstop.llm import ask, template_answer, template_eda_summary
 
 BEST = {"id": "b", "name": "RaceWay", "price": 3.24, "extra_miles": 0.0, "extra_minutes": 0.7,
         "net_benefit": 0.78}
@@ -99,7 +99,7 @@ class Recorder:
 
 
 def test_every_prompt_tells_the_model_not_to_talk_about_its_instructions():
-    from llm import NO_META
+    from fuelstop.llm import NO_META
     rec = Recorder()
     ask("qa", FACTS, rec, question="why?")
     ask("eda", {"weeks": 1, "n_missing_filled": 0, "n_outliers_flagged": 0, "latest_florida": 3.39,

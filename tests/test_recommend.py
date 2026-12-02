@@ -1,7 +1,7 @@
 """Turning the ranked stations into one clear answer: go, skip (nothing pays off enough) or none."""
 import pytest
 
-import recommend as rc
+from fuelstop.core import recommend as rc
 
 
 def st(name, net, price=3.5, miles=1.0, minutes=2.0, sid=None):

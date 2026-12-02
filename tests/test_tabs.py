@@ -7,7 +7,7 @@ import requests
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from providers import fueleconomy
+from fuelstop.providers import fueleconomy
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
 TABS = {
@@ -102,7 +102,7 @@ def test_the_model_test_sits_in_a_closed_section(monkeypatch):
 
 
 def test_when_tab_without_crude_keeps_the_old_answer(monkeypatch):
-    from providers import fixtures
+    from fuelstop.providers import fixtures
     real = fixtures.synthetic_eia
     monkeypatch.setattr(fixtures, "synthetic_eia", lambda *a, **k: real(*a, **k).drop(columns="wti"))
     app = open_tab(monkeypatch, TABS["when"])
@@ -114,7 +114,7 @@ def test_when_tab_without_crude_keeps_the_old_answer(monkeypatch):
 
 
 def _with_signal(monkeypatch, **changes):
-    import forecast
+    from fuelstop.core import forecast
     real = forecast.signal_and_record
 
     def patched(*a, **k):
@@ -133,7 +133,7 @@ def test_no_clear_signal_shows_the_small_move_and_no_track_record(monkeypatch):
 
 
 def test_a_late_crude_week_says_the_lighter_forecast_is_used(monkeypatch):
-    from providers import fixtures
+    from fuelstop.providers import fixtures
     real = fixtures.synthetic_eia
 
     def late(*a, **k):

@@ -15,7 +15,7 @@ import requests
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from providers import eia, places, routes  # noqa: E402
+from fuelstop.providers import eia, places, routes  # noqa: E402
 
 FACET_URL = "https://api.eia.gov/v2/petroleum/pri/gnd/facet/duoarea"
 SARASOTA = (27.3364, -82.5307)

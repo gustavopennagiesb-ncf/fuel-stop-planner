@@ -8,9 +8,9 @@ import requests
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import config
-import services
-from providers import fueleconomy
+from fuelstop import config
+from fuelstop import services
+from fuelstop.providers import fueleconomy
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
 
@@ -222,7 +222,7 @@ def test_google_mode_with_a_maps_key_draws_the_map_in_an_iframe(monkeypatch):
 
 
 # --------------------------------------------------------------------- address suggestions
-import places_autocomplete  # noqa: E402
+from fuelstop.ui import places_autocomplete  # noqa: E402
 
 
 def trip_boxes(app):
@@ -438,9 +438,9 @@ def test_stop_needed_with_no_priced_station_asks_for_a_price(monkeypatch):
 
 
 def test_skip_under_a_plan_uses_the_best_ranked_stations_gallons(monkeypatch):
-    import driver
-    import fuelplan
-    from detour import DEFAULTS, rank_stations, reference_price
+    from fuelstop.core import driver
+    from fuelstop.core import fuelplan
+    from fuelstop.core.detour import DEFAULTS, rank_stations, reference_price
     trip = services.load_trip(None, None, 3000, provider="fixture")
     stations = services.compute_detours(trip)  # fixture mode: the stations unchanged
     p_ref = reference_price(stations)
@@ -466,7 +466,7 @@ def test_the_florida_comparison_is_said_once(monkeypatch):
 
 def test_the_empty_app_makes_no_paid_call_until_find_stations(monkeypatch):
     """Opening the app with nothing chosen must not search Google (each search is billed)."""
-    import config
+    from fuelstop import config
     monkeypatch.setattr(config, "DEMO_TRIP", False)
     app, calls = make_app(monkeypatch, mode="google")
     assert calls == [] and not app.exception

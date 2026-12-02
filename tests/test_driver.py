@@ -5,8 +5,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import pytest
 
-import driver
-from driver import miles_until_reserve, reserve_gallons
+from fuelstop.core import driver
+from fuelstop.core.driver import miles_until_reserve, reserve_gallons
 
 
 def test_standard_reserve_uses_percent_above_floor_and_floor_below():

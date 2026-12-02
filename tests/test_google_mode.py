@@ -6,10 +6,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import pytest
 
-import config
-import services
-from geo import encode_polyline
-from providers import places, routes
+from fuelstop import config
+from fuelstop import services
+from fuelstop.core.geo import encode_polyline
+from fuelstop.providers import places, routes
 
 PATH = [(27.30, -82.50), (27.60, -82.30), (28.00, -82.10)]
 DIRECT = {"distanceMeters": 100_000, "seconds": 6000, "polyline": encode_polyline(PATH)}

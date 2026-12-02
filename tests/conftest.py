@@ -3,7 +3,7 @@ they start from the demo trip (Sarasota → Orlando, a 27.2 mpg car) through con
 tests/test_empty_start.py turns it off to check the empty start itself."""
 import pytest
 
-import config
+from fuelstop import config
 
 
 @pytest.fixture(autouse=True)

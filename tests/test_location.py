@@ -9,10 +9,10 @@ import requests
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import config
-import location
-import services
-from providers import fueleconomy
+from fuelstop import config
+from fuelstop.ui import location
+from fuelstop import services
+from fuelstop.providers import fueleconomy
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
 

@@ -1,6 +1,6 @@
 import math
 import pytest
-import fuelplan as fp
+from fuelstop.core import fuelplan as fp
 
 PATH = [(27.0, -82.0), (28.0, -82.0)]           # ~69 mi straight north
 
