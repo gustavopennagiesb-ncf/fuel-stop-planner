@@ -18,6 +18,7 @@ calculation. Not financial advice: historical data and arithmetic only.
 - **Live app:** https://fuel-stop-planner-xrdyeu8bcgcles5drprxeb.streamlit.app (synthetic data
   unless API keys are configured)
 - **Project report:** [`docs/report/project-report.md`](docs/report/project-report.md)
+- **Slides:** [`docs/slides/fuel-stop-planner-slides.pdf`](docs/slides/fuel-stop-planner-slides.pdf)
 - **Screenshots:** [`docs/screenshots/`](docs/screenshots/)
 
 ![Where to stop](docs/screenshots/01-where-to-stop.jpg)
@@ -117,7 +118,7 @@ fuelstop/            the code behind it
 ├── config.py        settings and API call caps
 └── envfile.py       reads the keys from .env or Streamlit secrets
 data/                weekly EIA series (CSV)
-docs/                project report and screenshots
+docs/                project report, slides and screenshots
 scripts/             live check of the APIs
 tests/               407 unit and app tests
 ```
