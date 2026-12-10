@@ -133,9 +133,8 @@ it (correlation by lag, average change by month).
 *The screenshots of the route pages show the synthetic test mode (made-up stations): Google's
 terms do not allow storing Places content, so no screenshot of live stations is kept in the
 repository. A live fetch of the same route (2026-11-22) found 85 stations, 57 with a price; the
-recommended stop was a Mobil at $3.30/gal, 0.4 miles and under a minute off the route, saving
-$1.05, while the cheapest gas, a Thorntons at $3.09/gal, kept only $0.18 after its 10-minute
-detour. Its figures differ from the measured run below because live prices and Routes detours
+recommended stop was 0.4 miles and under a minute off the route, saving $1.05, while the
+cheapest gas, 21 cents a gallon below that stop, kept only $0.18 after its 10-minute detour. Its figures differ from the measured run below because live prices and Routes detours
 move between fetches; that variability is a real property of the data.*
 
 For each station found along the route corridor, the app computes the **net benefit**:
@@ -157,7 +156,7 @@ Validating this against live data changed the method twice. A first version aske
 whole trip through the station: Google then picked a different road for the entire trip (up to
 14 km away from the direct route), so the "detour" measured a route change, 0 extra miles and
 11 to 16 extra minutes for every station. A second finding was that the straight out-and-back
-estimate is optimistic: on Sarasota → Orlando it gave the recommended Mobil 0.4 mi and under a
+estimate is optimistic: on Sarasota → Orlando it gave the recommended station 0.4 mi and under a
 minute, while the road around it took 1.4 mi and 8 minutes. The app now measures stations in
 the order the estimate ranks them and re-ranks after each, so the recommendation is a measured
 one.
@@ -169,15 +168,16 @@ costs nothing because the ranking is pure math and makes no new API call. In the
 found in the corridor), price alone picked the wrong station in **15 of the 20 combinations
 (75%)**. That is this route, these stations, on that date, not a general law.
 
-The run itself shows how it happens. The reference price on the route was **$3.54/gal**. The
-**recommended** stop was a Chevron at **$3.36/gal**, a detour of **0.4 miles / 3 minutes**, with a
+The run itself shows how it happens. The **recommended** stop was **18 cents a gallon** below the
+route's reference price, a detour of **0.4 miles / 3 minutes**, with a
 net saving of **$0.79** (gross $1.80, minus $0.05 of fuel, minus $0.95 of time). The **cheapest**
-gas on the route was a different Chevron at **$3.28/gal**, but its detour is **1.89 miles / 9.7
+gas on the route was **26 cents** below the reference price, but its detour is **1.89 miles / 9.7
 minutes**, so its net is **-$0.68**: stopping there *loses* money, and it ranks **#30** of the
 priced stations. Choosing on price alone would have cost **$1.47** (the "regret"). The cheapest
 station is not merely worse, it is a net loss. The app shows both, so the user can see the
 trade-off instead of being told to trust a ranking. (Dollar figures are rounded; the parts are
-computed from unrounded miles and minutes.)
+computed from unrounded miles and minutes. Station names and prices are left out on purpose:
+Google's terms do not allow republishing Places content.)
 
 Two things follow, and both are worth stating plainly. First, **the gain per fill-up is small**:
 $0.79 on ten gallons is not money that changes anyone's week, and the honest description of what
@@ -224,9 +224,9 @@ capacity.
 The live run shows why this matters (the screenshot above is the synthetic mode at half a tank), on the same Sarasota to Orlando run (131 miles, 27.2 mpg,
 13-gallon tank, so 4.8 gallons for the trip). With a **full** tank the answer is "No stop
 needed". At **half** a tank (6.5 gallons, short of 4.8 plus the 2-gallon reserve) the best stop
-is the Mobil from the live fetch in section 4.2, buying 9.4 gallons. At a **quarter** tank the Mobil is out of reach
-before the reserve, so the recommendation moves to a Chevron near the start of the route at
-$3.10/gal: **buy 10.3 gallons**, 1.9 miles and 7 minutes off the route, saving **$1.02**. The
+is the recommended station from the live fetch in section 4.2, buying 9.4 gallons. At a **quarter** tank that station is out of reach
+before the reserve, so the recommendation moves to a cheaper station near the start of the route:
+**buy 10.3 gallons**, 1.9 miles and 7 minutes off the route, saving **$1.02**. The
 station that was best for a driver with fuel to spare is not even an option for one without.
 
 ### 4.4 LLM integration: the model may phrase, never calculate
@@ -267,12 +267,12 @@ any of these runs.
 
 | | |
 |---|---|
-| Commits | 88 (2026-11-09 to 2026-11-22) |
-| Application code | ~3,150 lines across 25 Python modules |
-| Test code | ~2,900 lines across 22 files, **349 tests** |
+| Commits | about 130 (2026-11-09 to 2026-12-10) |
+| Application code | ~3,850 lines across 22 Python modules |
+| Test code | ~3,600 lines across 26 files, **407 tests** |
 | Dependencies | pinned exactly; Python 3.11+ |
 
-The architecture keeps the arithmetic away from the interface: **21 of the 25 modules contain no
+The architecture keeps the arithmetic away from the interface: **18 of the 22 modules contain no
 Streamlit code at all**, which is why the test suite runs in about a minute without a browser,
 a network connection, or a single API key. UI behaviour is covered with Streamlit's `AppTest`.
 
@@ -295,9 +295,16 @@ minutes; and the address autocomplete manages its own billing session.
 
 ## 7. Team collaboration and lessons learned
 
-`[TO FILL IN — this section must be your own words. Points worth covering: this was built as an
-individual project (confirm this was approved, since the brief is written for teams); how you
-used AI assistance and where you judged its output rather than accepting it; and the lessons
-that actually cost you time — the Python 3.9 environment failure that led to pinning every
-dependency, the silent fallbacks that hid real failures until they were made visible, and the
-decision to report a negative forecasting result instead of overfitting a model to beat it.]`
+This was an individual project. I used an AI coding assistant throughout, and the work was
+deciding what to keep: checking its numbers against the data, rejecting changes that broke the
+tests, and keeping the arithmetic in plain functions I could test without a browser.
+
+A few lessons cost real time:
+
+- **Pin every dependency.** An early setup failed on an older Python version; pinning exact
+  versions made the app install the same way on my machine and on Streamlit Cloud.
+- **Make failures visible.** The app falls back to saved or synthetic data when an API fails,
+  which kept it running but at first hid real errors. Every fallback now says so on screen.
+- **Report the negative result.** The simple forecasting methods did not beat the naive
+  "next week = this week" guess, and the crude-oil model beats it only by a small margin. I
+  reported that instead of tuning a model until it looked better.
