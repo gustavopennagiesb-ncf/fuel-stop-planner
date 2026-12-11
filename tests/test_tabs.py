@@ -128,7 +128,7 @@ def test_no_clear_signal_shows_the_small_move_and_no_track_record(monkeypatch):
     app = open_tab(monkeypatch, TABS["when"])
     metrics = {m.label: m.value for m in app.metric}
     assert metrics["Expected change next week"] == "-2.6¢/gal"
-    assert metrics["Track record"] == "n/a"
+    assert metrics["Track record"] == "No call this week"
     assert "less than 3¢/gal" in " ".join(m.value for m in app.markdown)
 
 
@@ -151,3 +151,23 @@ def test_the_when_tab_avoids_the_word_naive(monkeypatch):
     app = open_tab(monkeypatch, TABS["when"])
     visible = " ".join([*(m.value for m in app.markdown), *(c.value for c in app.caption)])
     assert "naive" not in visible.lower()
+
+
+def test_synthetic_eda_does_not_call_its_shocks_real_events(monkeypatch):
+    app = open_tab(monkeypatch, TABS["eda"])
+    caps = " ".join(c.value for c in app.caption)
+    assert "synthetic shocks" in caps and "They are real events" not in caps
+
+
+def test_eda_quotes_one_same_week_correlation(monkeypatch):
+    import re
+    app = open_tab(monkeypatch, TABS["eda"])
+    text = " ".join([*(c.value for c in app.caption), *(i.value for i in app.info)])
+    assert "in the same week" in text
+    assert len(set(re.findall(r"r = (0\.\d\d)", text))) == 1
+
+
+def test_corridor_median_says_it_is_not_the_route_price(monkeypatch):
+    app = open_tab(monkeypatch, TABS["where"])
+    caps = " ".join(c.value for c in app.caption)
+    assert "including those off the road" in caps

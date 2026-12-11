@@ -1014,7 +1014,9 @@ elif _selected == ":material/local_gas_station: Where to stop":
                     st.metric("Versus Florida average", f"{'+' if diff > 0 else ''}{diff}¢")
                     week = florida.index[-1]
                     week = week.strftime("%Y-%m-%d") if hasattr(week, "strftime") else str(week)
-                    st.caption(f"Median of all priced stations in the corridor: "
+                    st.caption(f"Median of all priced stations in the {buffer_km:g} km "
+                               f"corridor, including those off the road (the route price "
+                               f"above uses only stations on it): "
                                f"${versus['route_median']:.2f}/gal; "
                                f"Florida average ({week}, {series_label}): "
                                f"${versus['state_latest']:.2f}/gal")
@@ -1206,10 +1208,12 @@ elif _selected == ":material/calendar_month: When to fill up":
                       border=True, help="Change in the WTI crude price over two weeks, in "
                       "dollars per gallon (barrel price / 42).")
             hit = track_rec.get(sig["verdict"])  # only wait and fill calls have a record
-            c4.metric("Track record", f"{hit['hit'] * 100:.0f}%" if hit and hit["n"] else "n/a",
+            c4.metric("Track record", f"{hit['hit'] * 100:.0f}%" if hit and hit["n"]
+                      else "No call this week",
                       border=True, help="How often the called move happened the next week, "
-                      "replaying the model on past weeks. A record exists only for wait and "
-                      "fill calls, so it shows n/a when there is no clear signal.")
+                      "replaying the model on past weeks. This week the model makes no wait or "
+                      "fill call, so there is no single figure; the text beside it gives the "
+                      "record of both kinds of call.")
         else:
             c2.metric("Change vs last week", f"{signed_cents((latest - prev) * 100)}¢", border=True)
             c3.metric("Vs 52-week average", f"{signed_cents((latest - avg52) * 100)}¢", border=True,
@@ -1382,7 +1386,11 @@ elif _selected == ":material/analytics: EDA":
         st.caption(f"Red dots: weeks where the week-on-week change exceeded {z_thr}× the "
                    f"historical standard deviation of changes ({len(_in)} of the "
                    f"{len(_flag)} flagged weeks fall in these ten years; the rest are earlier). "
-                   + ("They are real events (Hurricane Irma in September 2017, the war in Ukraine in March 2022), so they are kept."
+                   + (("They are real events (Hurricane Irma in September 2017, the war in "
+                       "Ukraine in March 2022), so they are kept."
+                       if series_label != "synthetic" else
+                       "These are synthetic shocks; in the real series they match events such as "
+                       "Hurricane Irma (September 2017) and the war in Ukraine (March 2022).")
                       if treat == "keep" else
                       "With 'interpolate', each is replaced by the average of the weeks around it "
                       "(dotted orange line)."))
@@ -1391,8 +1399,8 @@ elif _selected == ":material/analytics: EDA":
         st.markdown("#### 4. Correlation analysis")
         ch = clean.diff().dropna()
         chg = d.diff().dropna()
-        corr_d = chg.corr().loc["florida", "us"]
         lags = lagged_corr(d["florida"], d["us"], 8)
+        corr_d = lags[0]  # the same-week figure, so every sentence quotes one number
         best_lag = max(lags, key=lambda k: lags[k])
         col_corr, col_scatter = st.columns(2)
         with col_corr:
@@ -1477,7 +1485,7 @@ elif _selected == ":material/analytics: EDA":
             + ("; they were replaced." if treat == "interpolate" else "; they were kept.")
             + f"\n- Florida and U.S. weekly price changes are **{corr_str} correlated** "
               f"(r = {corr_d:.2f})."
-            + (f"\n- The link is strongest **in the same week** (r = {lags[best_lag]:.2f}): "
+            + ("\n- The link is strongest **in the same week**: "
                "a U.S. change shows up in Florida right away, not weeks later."
                if best_lag == 0 else
                f"\n- U.S. prices lead Florida by **{best_lag} week(s)** at the strongest lag "
