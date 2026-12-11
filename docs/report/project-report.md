@@ -3,10 +3,6 @@
 **Programming for Data Science · Final Year-End Project**
 Author: Gustavo Penna · Repository: https://github.com/gustavopennagiesb-ncf/fuel-stop-planner
 
-> **TO FILL IN BEFORE SUBMITTING** — the two places marked `[...]` need your own words, and
-> the "Team collaboration" section depends on whether this was approved as an individual
-> project. Export this file to PDF or Word for the submission portal.
-
 ---
 
 ## 1. Objective
