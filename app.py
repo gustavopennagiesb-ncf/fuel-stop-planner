@@ -2,6 +2,7 @@
 explanation. Runs without any key in fixture mode (synthetic data, clearly labelled)."""
 import base64
 import html
+import sys
 import time
 
 import numpy as np
@@ -10,6 +11,13 @@ import plotly.express as px
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+
+# After a push, Streamlit Cloud can run the new app.py while the old fuelstop modules are still
+# in memory (an ImportError on the first new name). Drop them, so the imports read the new files.
+_services = sys.modules.get("fuelstop.services")
+if _services is not None and not hasattr(_services, "SAVED_LABEL"):
+    for _name in [m for m in sys.modules if m.split(".")[0] == "fuelstop"]:
+        del sys.modules[_name]
 
 from fuelstop.envfile import load_dotenv, load_secrets
 
