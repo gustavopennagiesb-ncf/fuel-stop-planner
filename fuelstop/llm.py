@@ -205,8 +205,8 @@ def template_answer(facts: dict, question: str, rejected: bool = False) -> str:
     if rejected:
         return ("That answer could not be checked against the app's numbers, so here is the "
                 "calculation instead. " + calc).strip()
-    return ("Free-text questions need an LLM provider (set GROQ_API_KEY or ANTHROPIC_API_KEY)."
-            + (" Without one, here is the calculated recommendation: " + calc if calc else ""))
+    return ("No AI model is connected here, so free-text questions cannot be answered."
+            + (" Instead, here is the calculated recommendation: " + calc if calc else ""))
 
 
 def ask(kind: str, facts: dict, provider=None, question: str = "", retries: int = 1) -> dict:

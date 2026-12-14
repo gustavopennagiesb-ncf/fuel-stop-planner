@@ -9,11 +9,15 @@ from fuelstop.core.geo import corridor_filter, decode_polyline, point_along, rou
 from fuelstop.providers import eia, fixtures, places, routes
 
 CACHE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "eia_weekly.csv")
+SAVED_LABEL = "EIA, saved copy"
 
 
 def load_series(provider: str = None):
     provider = provider or config.PROVIDER
     if provider == "fixture" or not config.EIA_API_KEY:
+        saved = load_cached_series() if config.USE_SAVED_SERIES else None
+        if saved is not None:
+            return saved, SAVED_LABEL
         return fixtures.synthetic_eia(), "synthetic"
     try:
         df = eia.load_live(config.EIA_API_KEY)
@@ -21,7 +25,7 @@ def load_series(provider: str = None):
         cached = load_cached_series()
         if cached is None:
             raise
-        return cached, "EIA cached CSV"
+        return cached, SAVED_LABEL
     return save_series(df), "EIA live"
 
 

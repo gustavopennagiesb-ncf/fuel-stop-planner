@@ -19,8 +19,12 @@ def synthetic_route(points_per_leg=25):
     return path, encode_polyline(path)
 
 
-def synthetic_stations(path, n=30, seed=7):
-    """Stations scattered along the route with prices around $3.55/gal (synthetic)."""
+def synthetic_stations(path, n=30, seed=20):
+    """Stations scattered along the route with prices around $3.55/gal (synthetic).
+
+    The seed is chosen, not arbitrary: in this sample the cheapest station is not the best stop
+    at the default settings, and becomes it when time is worth little, so the demo shows the
+    trade-off the app is about. It illustrates the method; it is not evidence about real prices."""
     rng = np.random.default_rng(seed)
     brands = ["Sunway", "QuickFill", "Palm Oil", "RoadStop", "Gator Gas"]
     out = []

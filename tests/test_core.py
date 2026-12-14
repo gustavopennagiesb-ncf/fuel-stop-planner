@@ -334,7 +334,7 @@ def test_ask_eda_template_and_validation():
 
 def test_ask_qa_without_provider_says_it_needs_llm():
     res = ask("qa", {"gallons": 10}, None, question="what if 15 gallons?")
-    assert "LLM provider" in res["text"]
+    assert "No AI model" in res["text"]
 
 
 def test_series_csv_roundtrip(tmp_path):

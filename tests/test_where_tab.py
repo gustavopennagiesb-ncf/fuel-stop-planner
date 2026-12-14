@@ -437,7 +437,8 @@ def test_stop_needed_with_no_priced_station_asks_for_a_price(monkeypatch):
     assert not any("reachable" in w.value for w in app.warning)
 
 
-def test_skip_under_a_plan_uses_the_best_ranked_stations_gallons(monkeypatch):
+def test_skip_under_a_plan_uses_the_best_ranked_stations_gallons(monkeypatch,
+                                                                  sample_without_a_good_stop):
     from fuelstop.core import driver
     from fuelstop.core import fuelplan
     from fuelstop.core.detour import DEFAULTS, rank_stations, reference_price

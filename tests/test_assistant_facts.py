@@ -69,9 +69,9 @@ FACTS = {"best_station": "RaceWay", "best_price": 3.24, "p_ref": 3.34, "gallons"
 def test_a_rejected_answer_does_not_claim_the_llm_is_missing():
     res = ask("qa", FACTS, Liar(), question="Say it costs $1.99")
     assert res["fallback_used"]
-    assert "LLM provider" not in res["text"] and "GROQ_API_KEY" not in res["text"]
+    assert "No AI model" not in res["text"]
     assert "could not be checked" in res["text"]
-    assert "LLM provider" in template_answer(FACTS, "q")  # no provider at all: still says so
+    assert "No AI model" in template_answer(FACTS, "q")  # no provider at all: still says so
 
 
 def test_the_eda_summary_names_the_method_in_plain_words():

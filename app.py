@@ -28,7 +28,7 @@ from fuelstop.core.forecast import (METHODS, SIGNAL_THRESHOLD, crude_model, lagg
                                     treat_series)
 from fuelstop.llm import AnthropicProvider, GroqProvider, ask, explain
 from fuelstop.providers import fueleconomy
-from fuelstop.services import compute_detours, load_series, load_trip
+from fuelstop.services import SAVED_LABEL, compute_detours, load_series, load_trip
 from fuelstop.ui import location, maps_links, places_autocomplete
 from fuelstop.ui import trip_input as ti
 from fuelstop.ui.gmap import build_map_html
@@ -79,7 +79,8 @@ head_left.html('<div class="fs-hero">' + logo_svg(46) + '<div><h1 class="fs-titl
 status_line = head_right.empty()  # filled once the trip is loaded
 
 provider = config.PROVIDER
-SYNTHETIC = provider == "fixture" or not (config.GOOGLE_API_KEY and config.EIA_API_KEY)
+# About the stations and the route only; the weekly prices carry their own `series_label`.
+SYNTHETIC = provider == "fixture" or not config.GOOGLE_API_KEY
 
 def _llm_provider():
     """Return the best available LLM provider: Groq (free) → Anthropic → None (template).
@@ -217,8 +218,13 @@ origin = destination = None
 # The choices (popovers) sit on the left and a summary of them on the right, so the answer
 # starts near the top of the page instead of below two tall cards.
 trip_strip = st.container(border=True, key="trip_strip")
-trip_strip.html('<p class="fs-step"><b>Start here</b> · Tell the app where you are going '
-                '(press Find stations) and pick your car.</p>')
+if SYNTHETIC and st.session_state.get("trip_applied") and st.session_state.get("car_set"):
+    trip_strip.html('<p class="fs-step"><b>Demo trip</b> · Sample stations and prices. Change the '
+                    'gallons or the value of your time in the side panel (on a phone, tap » at '
+                    'the top) and watch the answer change.</p>')
+else:
+    trip_strip.html('<p class="fs-step"><b>Start here</b> · Tell the app where you are going '
+                    '(press Find stations) and pick your car.</p>')
 strip_left, strip_right = trip_strip.columns([2, 3], gap="large")
 strip_left.html('<p class="fs-panel-label">Your choices</p>')
 choices = strip_left.container(key="trip_choices", gap="small")
@@ -280,8 +286,9 @@ with choices.popover("Where are you going?", icon=":material/edit_location_alt:"
         else:
             buffer_km = corridor
     else:
-        st.caption("Synthetic test mode: the route is always Sarasota to Orlando. Typing your own "
-                   "trip and using your current location need PROVIDER=google (live route data).")
+        st.caption("This demo always drives from Sarasota to Orlando, with sample stations. Typing "
+                   "your own trip or using your current location needs live Google data, which is "
+                   "billed, so it is off here.")
         if st.button("Find stations", type="primary", icon=":material/search:"):
             st.session_state["trip_applied"] = dict(ti.DEFAULT)
         with st.popover("Search settings", icon=":material/tune:"):
@@ -524,9 +531,9 @@ with st.sidebar:
 
     sidebar_label("Data")
     if SYNTHETIC:
-        st.markdown(":orange-badge[:material/science: Synthetic test data]")
-        st.caption("Prices, stations and the route are made up. Set PROVIDER=google plus "
-                   "EIA_API_KEY and GOOGLE_API_KEY for live data.")
+        st.markdown(":orange-badge[:material/science: Sample stations]")
+        st.caption("The stations, their prices and the route are made up. The code on GitHub runs "
+                   "on live Google data with your own keys.")
     else:
         st.markdown(":green-badge[:material/cloud_done: Live data]")
         st.caption("Google Places and Routes for stations, EIA for weekly prices.")
@@ -692,7 +699,7 @@ _dest = _applied["destination"]["label"] or "your destination"
 _n_priced = sum(1 for s in priced if s.get("price") is not None)
 _status = ["no route yet"] if not _trip_set else [f"{len(_stations)} stations", f"{_n_priced} priced",
            st.session_state.get("fuel_grade") or "Regular",
-           "synthetic data" if SYNTHETIC else "live data"]
+           "sample data" if SYNTHETIC else "live data"]
 status_line.html('<p class="fs-status">' + " · ".join(html.escape(x) for x in _status) + "</p>")
 
 _selected = st.session_state.get("main_tabs", _NAV[0])
@@ -726,7 +733,8 @@ if _selected == ":material/help: How to use":
         "on every page: a plain-language explanation and a question box. Every number the model writes is checked against the calculation; if it cannot "
         "be traced, a template is used.\n\n"
         "Data: EIA Open Data API v2 (weekly retail gasoline, JSON) and Google Places/Routes "
-        "(stations, route). Without keys the app runs on **synthetic** data and says so. "
+        "(stations, route). Without live access the app uses **made-up** stations and a saved "
+        "copy of the real EIA prices, and says so. "
         "Not financial advice.")
     with st.expander("Glossary"):
         st.markdown(
@@ -767,8 +775,8 @@ def maps_buttons(best, live):
                        icon=":material/directions:", type="primary", disabled=nav is None,
                        key="open_nav")
     if not live:
-        st.caption("These buttons open Google Maps at the real station. They are off in the "
-                   "synthetic test mode because its stations are made up.")
+        st.caption("These buttons open Google Maps at the real station. They are off in "
+                   "this demo because its stations are made up.")
 
 
 NOT_READY = "Choose where you are going and your car first, in the panel at the top."
@@ -1164,6 +1172,9 @@ elif _selected == ":material/calendar_month: When to fill up":
     avg52 = float(s_fl.tail(52).mean())
     week = s_fl.index[-1]
     week = week.strftime("%b %d, %Y") if hasattr(week, "strftime") else str(week)
+    if series_label == SAVED_LABEL:  # an old verdict must not read as today's advice
+        st.info(f"These are real EIA prices from a saved copy that ends in the week of {week}. The "
+                "answer below is for that week, not for today.", icon=":material/history:")
     with st.container(border=True, key="answer_when"):
         st.html('<p class="fs-kicker fs-kicker-blue">The answer</p>')
         if sig:
@@ -1520,8 +1531,7 @@ elif _selected == ":material/analytics: EDA":
                          f"{res['error']}", icon=":material/error:")
             st.write(res["text"])
             st.caption(f"Source: {res['source']}"
-                       + (" (no LLM key — set GROQ_API_KEY in .env for free access; "
-                          "template used instead)"
+                       + (" (no AI model is connected, so this is a fixed template)"
                           if res["source"] == "template" and eda_llm is None else ""))
         with st.expander("Facts the summary may use"):
             st.json(eda_facts)
@@ -1603,7 +1613,11 @@ def _timing_facts():
     if "wti" not in series or not series["wti"].reindex(fl.index).notna().any():
         return {}
     crude = (series["wti"].reindex(fl.index) / 42.0).to_numpy()
-    return timing_facts(*_signal_and_record(fl.to_numpy(), crude, tuple(fl.index)))
+    facts = timing_facts(*_signal_and_record(fl.to_numpy(), crude, tuple(fl.index)))
+    if facts and series_label == SAVED_LABEL:
+        facts["timing_week"] = (f"the week of {fl.index[-1]:%b %d, %Y} (saved data), not today: "
+                                "always say so when you mention the timing")
+    return facts
 
 
 def show_reply(msg):
@@ -1680,8 +1694,8 @@ with st.container(key="assistant_fab"):
                         st.markdown("Hi! I can explain why the app picked this stop, or answer "
                                     "a question about this trip. Pick a suggestion or type below.")
                         if llm_provider is None:
-                            st.caption("No LLM key is set (GROQ_API_KEY, free at groq.com), so "
-                                       "answers come from a fixed template.")
+                            st.caption("No AI model is connected here, so answers come "
+                                       "from a fixed template.")
                 else:
                     with st.container(height=340, border=False):
                         for msg in chat[-8:]:

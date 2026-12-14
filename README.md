@@ -15,8 +15,8 @@ A Streamlit web app that answers three questions a driver usually settles on gut
 An AI assistant explains every answer; every number it writes is checked against the app's
 calculation. Not financial advice: historical data and arithmetic only.
 
-- **Live app:** https://fuel-stop-planner-xrdyeu8bcgcles5drprxeb.streamlit.app (synthetic data
-  unless API keys are configured)
+- **Live app:** https://fuel-stop-planner-xrdyeu8bcgcles5drprxeb.streamlit.app (a demo trip with
+  made-up stations and the saved EIA prices; no account or key needed)
 - **Project report:** [`docs/report/project-report.md`](docs/report/project-report.md)
 - **Slides:** [`docs/slides/fuel-stop-planner-slides.pdf`](docs/slides/fuel-stop-planner-slides.pdf)
 - **Screenshots:** [`docs/screenshots/`](docs/screenshots/)
@@ -80,12 +80,15 @@ Needs **Python 3.11 or newer** (built and tested on 3.12). Versions are pinned i
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/streamlit run app.py            # synthetic data, no keys needed
-.venv/bin/python -m pytest -q             # 407 tests, no network and no keys
+.venv/bin/streamlit run app.py            # demo trip, sample stations, no keys needed
+.venv/bin/python -m pytest -q             # 424 tests, no network and no keys
 ```
 
-The app opens empty: choose the route (*Find stations*) and the car. `FUEL_DEMO_TRIP=1` opens
-with a synthetic Sarasota → Orlando trip already chosen.
+Without keys the app opens on a demo trip, Sarasota → Orlando, with made-up stations and the
+saved EIA prices. The sample was picked to show a case where the cheapest station is not the best
+stop; it illustrates the method and is not evidence about real prices. With live data the app
+opens empty: choose the route (*Find stations*) and the car. `FUEL_DEMO_TRIP=1` or `0` overrides
+either.
 
 **With real data:**
 
@@ -96,7 +99,7 @@ PROVIDER=google .venv/bin/streamlit run app.py
 ```
 
 Keys come only from environment variables, a local `.env` or Streamlit secrets; the server key
-never reaches the browser. Without a Google key the app falls back to synthetic data.
+never reaches the browser. Without a Google key the app falls back to the demo trip.
 
 ## Structure
 
@@ -120,7 +123,7 @@ fuelstop/            the code behind it
 data/                weekly EIA series (CSV)
 docs/                project report, slides and screenshots
 scripts/             live check of the APIs
-tests/               407 unit and app tests
+tests/               424 unit and app tests
 ```
 
 ## Privacy and terms

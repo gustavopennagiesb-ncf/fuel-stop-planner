@@ -205,7 +205,8 @@ def test_set_by_hand_buys_the_sliders_gallons(monkeypatch):
     assert not app.slider(key="gallons").disabled and app.slider(key="gallons").value == 7.0
 
 
-def test_stop_needed_skip_names_the_nearest_reachable_station(monkeypatch):
+def test_stop_needed_skip_names_the_nearest_reachable_station(monkeypatch,
+                                                                sample_without_a_good_stop):
     app = make_app(monkeypatch, session={"fuel_input_mode": "Miles left", "fuel_miles_left": 30.0})
     info = [i for i in app.info if "No detour pays off enough" in i.value]
     assert info, [i.value for i in app.info]

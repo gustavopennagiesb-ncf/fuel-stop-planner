@@ -97,9 +97,9 @@ def captions(app):
     return " ".join(c.value for c in app.caption)
 
 
-def test_fixture_mode_explains_that_location_needs_google_mode(monkeypatch):
+def test_fixture_mode_explains_that_location_needs_live_data(monkeypatch):
     app, _ = make_app(monkeypatch, mode="fixture")
-    assert "PROVIDER=google" in captions(app) and "location" in captions(app).lower()
+    assert "live Google data" in captions(app) and "location" in captions(app).lower()
     assert not app.exception
 
 

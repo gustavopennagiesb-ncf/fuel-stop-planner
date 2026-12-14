@@ -11,6 +11,18 @@ MAX_PLACES_CALLS = int(os.environ.get("MAX_PLACES_CALLS", "6"))  # per search, p
 MAX_ROUTE_CALLS = int(os.environ.get("MAX_ROUTE_CALLS", "10"))  # stations measured per trip, 2 calls each
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")        # free-tier LLM; used when set
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")  # fallback when Groq key absent
-# The app opens with no route and no car. FUEL_DEMO_TRIP=1 (and the test suite) starts from the
-# demo trip instead: Sarasota → Orlando with a 27.2 mpg car already chosen.
-DEMO_TRIP = os.environ.get("FUEL_DEMO_TRIP") == "1"
+
+
+def opens_on_demo_trip(flag, provider, google_key):
+    """Start from the demo trip (Sarasota → Orlando, a 27.2 mpg car) instead of the empty app?
+    FUEL_DEMO_TRIP=1 or 0 decides; unset, only an app without live data does, so a visitor of the
+    public demo sees an answer at once and opening the app never starts a paid search."""
+    if flag:
+        return flag == "1"
+    return not (provider == "google" and google_key)
+
+
+DEMO_TRIP = opens_on_demo_trip(os.environ.get("FUEL_DEMO_TRIP"), PROVIDER, GOOGLE_API_KEY)
+# Without live EIA data, show the saved series (data/eia_weekly.csv, real and public) instead of
+# a synthetic one. The test suite turns it off, so its figures do not move with the file.
+USE_SAVED_SERIES = True
